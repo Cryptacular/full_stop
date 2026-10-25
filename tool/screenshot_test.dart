@@ -1,0 +1,106 @@
+// Renders app screens to PNG files.
+// ignore_for_file: invalid_use_of_visible_for_testing_member
+// Not part of `flutter test` (it lives outside test/); run it with:
+//   flutter test --update-goldens tool/screenshot_test.dart
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:full_stop/logic/date_utils.dart';
+import 'package:full_stop/screens/home_screen.dart';
+import 'package:full_stop/state/period_store.dart';
+import 'package:full_stop/theme.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Four finished 30-day cycles. [lastStartDaysAgo] sets the latest start and
+/// whether that latest period is still open.
+List<Map<String, String?>> _cycles({
+  required int lastStartDaysAgo,
+  required bool lastIsOpen,
+}) {
+  final reference = today();
+  final records = <Map<String, String?>>[];
+  for (var i = 4; i >= 0; i--) {
+    final start = addDays(reference, -lastStartDaysAgo - i * 30);
+    records.add({
+      'start': toIso(start),
+      'end': (i == 0 && lastIsOpen) ? null : toIso(addDays(start, 4)),
+    });
+  }
+  return records;
+}
+
+Future<void> _loadFonts() async {
+  final fontBytes = File('assets/fonts/DMSans.ttf').readAsBytesSync();
+  final fontLoader = FontLoader('DMSans')
+    ..addFont(Future.value(ByteData.sublistView(fontBytes)));
+  await fontLoader.load();
+
+  final flutterRoot = Platform.environment['FLUTTER_ROOT'] ??
+      File(Platform.resolvedExecutable).parent.parent.parent.parent.path;
+  final iconFont = File(
+    '$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+  );
+  if (iconFont.existsSync()) {
+    final iconLoader = FontLoader('MaterialIcons')
+      ..addFont(Future.value(ByteData.sublistView(iconFont.readAsBytesSync())));
+    await iconLoader.load();
+  }
+}
+
+Future<void> _captureHome(
+  WidgetTester tester,
+  List<Map<String, String?>> records,
+  String goldenPath,
+) async {
+  final recordsJson = records.map((record) {
+    final end = record['end'];
+    return end == null
+        ? '{"start":"${record['start']}"}'
+        : '{"start":"${record['start']}","end":"$end"}';
+  }).join(',');
+
+  SharedPreferences.setMockInitialValues({'periods_v1': '[$recordsJson]'});
+  final periods = await PeriodStore.load();
+
+  tester.view.physicalSize = const Size(1170, 2532);
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+
+  await tester.pumpWidget(
+    MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: buildTheme(),
+      home: HomeScreen(
+        periods: periods,
+        settingsScreenBuilder: (_) => const SizedBox(),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+
+  await expectLater(find.byType(MaterialApp), matchesGoldenFile(goldenPath));
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(_loadFonts);
+
+  testWidgets('home, on period', (tester) async {
+    await _captureHome(
+      tester,
+      _cycles(lastStartDaysAgo: 3, lastIsOpen: true),
+      '../screenshots/home.png',
+    );
+  });
+
+  testWidgets('home, period not started', (tester) async {
+    await _captureHome(
+      tester,
+      _cycles(lastStartDaysAgo: 12, lastIsOpen: false),
+      '../screenshots/home-not-started.png',
+    );
+  });
+}

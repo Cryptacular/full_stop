@@ -9,3 +9,58 @@ Pre-made decisions already baked into the plan:
 - Notification time is fixed at 09:00 local.
 - Estimated events in Google Calendar cover the next 3 cycles.
 - Scope `calendar.app.created` is used instead of the broad `calendar` scope.
+
+## Step 1 decisions
+
+- Native edits: `android/app/src/main/AndroidManifest.xml` `android:label` -> "Full Stop"; `ios/Runner/Info.plist` `CFBundleDisplayName` and `CFBundleName` -> "Full Stop".
+- Font: downloaded the variable DM Sans TTF (`assets/fonts/DMSans.ttf`, 240 KB) and registered it as the single `DMSans` family; no per-weight files, so weights rely on the variable font / synthesis.
+- `kFontFamily` is a non-null `String` because the font downloaded successfully.
+- `earliestStartDate()` returns `max(day after previous period end, today - 365 days)`; `earliestEndDate()` returns the open period's start.
+- Store load treats a malformed `periods_v1` value as empty data and clears the key instead of crashing.
+- Dates are validated in the store (not only in the UI): a start before `earliestStartDate()`, a future date, or an end before the start throws `ArgumentError`.
+
+## Step 2 decisions
+
+- Theme additions for text the spec sizes loosely: `displaySmall` (36, w400) for the Confirm Date date, `bodySmall` (16, grey500) for the estimate caption.
+- Estimate line: "Expected today" when the predicted start equals today; caption is "Based on your last cycle" (singular) when `cyclesUsed == 1`.
+- `SettingsStore.setGcal` only writes the named flags; `clearGcal` removes all four `gcal_*` keys.
+- Settings screen keeps the step-2 placeholder OS-permission state in a `ValueNotifier<bool>(false)`; its notification and Google buttons show a "Coming in step 4" snackbar until steps 3 and 4 wire them.
+
+## Step 3 decisions
+
+- Native edits (all required by the `flutter_local_notifications` README):
+  - `android/app/src/main/AndroidManifest.xml`: `POST_NOTIFICATIONS` and `RECEIVE_BOOT_COMPLETED` permissions; `ScheduledNotificationReceiver`, `ScheduledNotificationBootReceiver` (boot/intent-filter) and `ActionBroadcastReceiver` receivers. No exact-alarm permission.
+  - `android/app/build.gradle.kts`: `isCoreLibraryDesugaringEnabled = true`, `multiDexEnabled = true`, `coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")`.
+  - `ios/Runner/AppDelegate.swift`: `UNUserNotificationCenter.current().delegate = self as? UNUserNotificationCenterDelegate` (plus the `UserNotifications` import it needs), and `FlutterLocalNotificationsPlugin.setPluginRegistrantCallback` inside `didInitializeImplicitFlutterEngine` because the project uses the UIScene lifecycle.
+  - Added `android/app/src/main/res/drawable/ic_notification.xml` (a greyscale ring) and `res/raw/keep.xml`. The README says the Android icon must be a `drawable` resource; `@mipmap/ic_launcher` (suggested by the plan) is validated with `getIdentifier(name, "drawable", ...)` and would be rejected, so the icon is a real drawable.
+- Notification ids are `ReminderType.index + 1` (1..4), payload is the type name, channel id `reminders`, iOS category id `reminders`.
+- Time zone data uses `package:timezone/data/latest.dart`; if `flutter_timezone` fails, `tz.local` stays UTC and scheduling still works.
+- Every plugin call in `NotificationService` is wrapped in try/catch (debugPrint only) so a notification failure can never crash or block the UI.
+- `NotificationService` owns `ValueNotifier<bool> permissionGranted`; `App` refreshes it before rescheduling. `SettingsScreen` takes an `onNotificationsChanged` callback for the same coordinator.
+- `HomeScreen` takes a `settingsScreenBuilder` instead of the stores, so it stays free of notification/calendar wiring (and easy to widget-test).
+- `zonedSchedule` uses `AndroidScheduleMode.inexactAllowWhileIdle` (no exact alarms).
+
+## Step 4 decisions
+
+- Native edits: `ios/Runner/Info.plist` gains `GIDClientID` (`YOUR_IOS_CLIENT_ID`) and a `CFBundleURLTypes` entry with the reversed-client-ID scheme (`YOUR_REVERSED_IOS_CLIENT_ID`), per the `google_sign_in_ios` README; the human replaces both. Android needs no manifest change with `google_sign_in` v7 (confirmed in `google_sign_in_android` README).
+- `connect()` keeps the plan's no-argument signature. It saves the connection with `SettingsStore.setGcal`, which notifies the coordinator, and the coordinator's sync does the first upload.
+- `SettingsStore.setGcal` notifies listeners only when a value actually changes, otherwise a sync writing `gcal_last_sync_ok = true` would trigger another sync forever.
+- Tokens: `connect()` uses `authorizeScopes` (may show UI); each sync uses `authorizationClient.authorizationForScopes` (silent) so no token is ever stored. If the silent call returns null, the sync fails and sets `gcal_last_sync_ok = false`.
+- Disconnect deletes the calendar, calls `GoogleSignIn.instance.signOut()` and clears the `gcal_*` keys; it does not revoke the OAuth grant.
+- `sync()` lists all event ids first (paging), then deletes them, so pagination cannot skip events.
+- Calendar events: an open record ends today; estimated events whose first day is before today are skipped; estimated events are 3 cycles long at `averagePeriodDays` each.
+- `CalendarService` creates its `http.Client` lazily so widget tests that never connect do not open one.
+- Privacy audit (step 4): `package:http` only in `lib/services/calendar_service.dart`; `Uri.parse` / `googleapis.com` only in that file; every `debugPrint` logs only an error object or status code, never a period date.
+
+## Step 5 decisions
+
+- Removed the unused `cupertino_icons` dependency, so `dependencies:` is exactly `flutter` plus the seven approved packages.
+- The big number is wrapped in `Semantics(label: <count label>, excludeSemantics: true)` so a screen reader announces "3 days since your period started" instead of just "3".
+- Added tests for: greyscale Switch/ProgressIndicator/DatePicker colours, text scale 1.5 on Home, "Expected N days ago", month/year/leap boundaries, a rejected start with an error message, and an open period loaded from last year.
+- `flutter build apk --debug` succeeds. Gradle prints a Flutter warning that a plugin still uses the Kotlin Gradle Plugin instead of Flutter's Built-in Kotlin; it is a warning only and the APK is produced.
+- Launcher icon and splash are left as the Flutter defaults, as the plan asks; the human task is in `plan/HUMAN-TODO.md`.
+
+
+
+
+

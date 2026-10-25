@@ -58,8 +58,8 @@ Goal: a themed empty app that builds, plus all pure logic and storage, fully uni
 
 ## Done when
 
-- [ ] `flutter analyze` has zero issues
-- [ ] `flutter test` passes (all tests above exist)
-- [ ] `flutter build apk --debug` is NOT required yet, but `flutter run` would show a grey screen with the text "Full Stop"
-- [ ] `grep -rn "http" lib/` finds nothing except in imports that are allowed later (there are none yet)
-- [ ] Every decision not in the plan is a line in `plan/DECISIONS.md`
+- [x] `flutter analyze` has zero issues
+- [x] `flutter test` passes (all tests above exist)
+- [x] `flutter build apk --debug` is NOT required yet, but `flutter run` would show a grey screen with the text "Full Stop"
+- [x] `grep -rn "http" lib/` finds nothing except in imports that are allowed later (there are none yet)
+- [x] Every decision not in the plan is a line in `plan/DECISIONS.md`

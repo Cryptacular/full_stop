@@ -35,8 +35,8 @@ Read the **Design (spec)** section of `00-overview.md` again before starting. Us
 
 ## Done when
 
-- [ ] `flutter analyze` and `flutter test` pass
-- [ ] You can start a period (today and a past date), see the number change, finish it, and the estimate text updates (verify by reading the widget tests; run on a device/emulator only if one is available)
-- [ ] Data survives an app restart (store tests cover this)
-- [ ] `grep -rn "Colors\." lib/` shows only `Colors.transparent` (and greys if any); no other colour usages
-- [ ] Settings screen compiles with all four switches and both Google states
+- [x] `flutter analyze` and `flutter test` pass
+- [x] You can start a period (today and a past date), see the number change, finish it, and the estimate text updates (verify by reading the widget tests; run on a device/emulator only if one is available)
+- [x] Data survives an app restart (store tests cover this)
+- [x] `grep -rn "Colors\." lib/` shows only `Colors.transparent` (and greys if any); no other colour usages
+- [x] Settings screen compiles with all four switches and both Google states

@@ -58,7 +58,7 @@ Goal: optional connection that maintains a "Full Stop" calendar with recorded an
 
 ## Done when
 
-- [ ] `flutter analyze` and `flutter test` pass (including `calendar_events_test.dart`)
-- [ ] App runs with empty client IDs; tapping Connect shows "Google sign-in is not set up yet"
-- [ ] Privacy audit greps pass
-- [ ] `HUMAN-TODO.md` lists the Google Cloud steps and where to paste the IDs
+- [x] `flutter analyze` and `flutter test` pass (including `calendar_events_test.dart`)
+- [x] App runs with empty client IDs; tapping Connect shows "Google sign-in is not set up yet"
+- [x] Privacy audit greps pass
+- [x] `HUMAN-TODO.md` lists the Google Cloud steps and where to paste the IDs

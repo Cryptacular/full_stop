@@ -1,17 +1,38 @@
-# full_stop
+# Full Stop
 
-A new Flutter project.
+A minimalist, privacy-first period tracker for Android and iOS, built with
+Flutter. Three screens: Home, Settings and Confirm Date.
 
-## Getting Started
+## Privacy
 
-This project is a starting point for a Flutter application.
+Everything stays on your device. Period dates are stored only in
+`shared_preferences`; there is no analytics and no crash reporting.
 
-A few resources to get you started if this is your first Flutter project:
+The only network code is `lib/services/calendar_service.dart`, and it runs only
+if you connect Google Calendar. It then sends the calendar name ("Full Stop"),
+the event titles ("Period", "Period (estimated)") and the event dates to your
+Google account. Nothing else leaves the device.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Run it
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```sh
+flutter pub get
+flutter analyze
+flutter test
+flutter run
+```
+
+Android and iOS only. The debug APK builds with `flutter build apk --debug`.
+
+## Google Calendar (optional)
+
+The app works fully without Google. To enable Connect, create OAuth client IDs
+and paste them into `lib/config.dart` (and the iOS `Info.plist` placeholders).
+The exact steps are in `plan/HUMAN-TODO.md`. Without them the Connect button
+shows "Google sign-in is not set up yet".
+
+## Notes
+
+- Build steps and design decisions: `plan/`.
+- Device checks for notifications: `plan/MANUAL-TESTS.md`.
+- Reminders fire at 09:00 local time; notifications use inexact scheduling.

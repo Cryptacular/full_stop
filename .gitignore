@@ -33,6 +33,9 @@ migrate_working_dir/
 /build/
 /coverage/
 
+# Generated screenshots (flutter test --update-goldens tool/screenshot_test.dart)
+/screenshots/
+
 # Symbolication related
 app.*.symbols
 

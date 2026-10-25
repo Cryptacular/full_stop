@@ -30,8 +30,8 @@ Goal: catch the mistakes that simple models usually leave behind. Do not add fea
 
 ## Done when
 
-- [ ] All four final commands succeed
-- [ ] Greys-only greps and the theme widget test pass
-- [ ] `README.md` exists
-- [ ] `DECISIONS.md` and `HUMAN-TODO.md` are up to date and readable
-- [ ] Final message to the human: what works, what needs their credentials/device, and a list of anything you were unsure about
+- [x] All four final commands succeed
+- [x] Greys-only greps and the theme widget test pass
+- [x] `README.md` exists
+- [x] `DECISIONS.md` and `HUMAN-TODO.md` are up to date and readable
+- [x] Final message to the human: what works, what needs their credentials/device, and a list of anything you were unsure about

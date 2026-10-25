@@ -61,9 +61,9 @@ Goal: the four scheduled reminders with action buttons, permission handling in S
 
 ## Done when
 
-- [ ] `flutter analyze` and `flutter test` pass (including `reminder_plan_test.dart`)
-- [ ] `grep -rn "zonedSchedule" lib/` appears only in `notification_service.dart`
-- [ ] No exact-alarm permission in the Android manifest
-- [ ] Reminders are rescheduled on: period start, period end, switch change, app launch, app resume
-- [ ] `turn_off` background handler exists, is top-level, has the `@pragma('vm:entry-point')` annotation
-- [ ] `plan/MANUAL-TESTS.md` exists
+- [x] `flutter analyze` and `flutter test` pass (including `reminder_plan_test.dart`)
+- [x] `grep -rn "zonedSchedule" lib/` appears only in `notification_service.dart`
+- [x] No exact-alarm permission in the Android manifest
+- [x] Reminders are rescheduled on: period start, period end, switch change, app launch, app resume
+- [x] `turn_off` background handler exists, is top-level, has the `@pragma('vm:entry-point')` annotation
+- [x] `plan/MANUAL-TESTS.md` exists

@@ -1,0 +1,144 @@
+import 'package:flutter/material.dart';
+
+import '../logic/date_utils.dart';
+import '../logic/prediction.dart';
+import '../state/period_store.dart';
+import '../theme.dart';
+import '../widgets/big_button.dart';
+import 'confirm_date_screen.dart';
+
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({
+    super.key,
+    required this.periods,
+    required this.settingsScreenBuilder,
+  });
+
+  final PeriodStore periods;
+
+  /// Builds the settings screen, so this screen stays free of service wiring.
+  final WidgetBuilder settingsScreenBuilder;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return ListenableBuilder(
+      listenable: periods,
+      builder: (context, _) {
+        final referenceDay = today();
+        final days = periods.daysSinceLastStart(referenceDay);
+        final prediction = predictNext(periods.records);
+        final onPeriod = periods.isOnPeriod;
+
+        return Scaffold(
+          body: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(kScreenPadding),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      IconButton(
+                        tooltip: 'Settings',
+                        icon: const Icon(Icons.settings_outlined),
+                        onPressed: () => _openSettings(context),
+                      ),
+                    ],
+                  ),
+                  Expanded(
+                    child: Center(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Semantics(
+                              label: _countLabel(days, onPeriod),
+                              excludeSemantics: true,
+                              child: Text(
+                                days == null ? '–' : '$days',
+                                style: textTheme.displayLarge,
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                            const SizedBox(height: kSpaceWithinGroup),
+                            Text(
+                              _countLabel(days, onPeriod),
+                              style: textTheme.bodyLarge,
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: kSpaceBetweenGroups),
+                            Text(
+                              _estimateLine(prediction, referenceDay),
+                              style: textTheme.bodyLarge,
+                              textAlign: TextAlign.center,
+                            ),
+                            if (prediction != null) ...[
+                              const SizedBox(height: 8),
+                              Text(
+                                _estimateCaption(prediction),
+                                style: textTheme.bodySmall,
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  BigButton(
+                    label: onPeriod ? 'Period finished' : 'Period started',
+                    onPressed: () => _openConfirm(
+                      context,
+                      onPeriod ? ConfirmMode.end : ConfirmMode.start,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _openSettings(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: settingsScreenBuilder),
+    );
+  }
+
+  void _openConfirm(BuildContext context, ConfirmMode mode) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ConfirmDateScreen(store: periods, mode: mode),
+      ),
+    );
+  }
+
+  String _countLabel(int? days, bool onPeriod) {
+    if (days == null) return 'No periods logged yet';
+    if (days == 0) return 'Your period started today';
+    final unit = dayCountLabel(days);
+    return onPeriod
+        ? '$unit since your period started'
+        : '$unit since your last period started';
+  }
+
+  String _estimateLine(Prediction? prediction, DateTime referenceDay) {
+    if (prediction == null) return 'Log your first period to see an estimate';
+    final difference = daysBetween(prediction.nextStart, referenceDay);
+    if (difference > 0) return 'Expected ${dayCountLabel(difference)} ago';
+    if (difference == 0) return 'Expected today';
+    return 'Next period expected around ${formatShort(prediction.nextStart)}';
+  }
+
+  String _estimateCaption(Prediction prediction) {
+    if (prediction.cyclesUsed == 0) {
+      return 'Based on a typical ${prediction.cycleLengthDays}-day cycle';
+    }
+    if (prediction.cyclesUsed == 1) return 'Based on your last cycle';
+    return 'Based on your last ${prediction.cyclesUsed} cycles';
+  }
+}
