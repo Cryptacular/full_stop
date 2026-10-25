@@ -61,6 +61,10 @@ DateTime fromIso(String s) {
 String formatShort(DateTime d) =>
     '${_weekdayShort[d.weekday - 1]} ${d.day} ${_monthShort[d.month - 1]}';
 
+/// e.g. `14 Nov 2026`.
+String formatMedium(DateTime d) =>
+    '${d.day} ${_monthShort[d.month - 1]} ${d.year}';
+
 /// e.g. `Friday 14 November 2026`.
 String formatLong(DateTime d) =>
     '${_weekdayLong[d.weekday - 1]} ${d.day} ${_monthLong[d.month - 1]} ${d.year}';

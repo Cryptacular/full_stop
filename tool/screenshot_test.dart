@@ -9,6 +9,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:full_stop/logic/date_utils.dart';
+import 'package:full_stop/screens/edit_period_screen.dart';
+import 'package:full_stop/screens/history_screen.dart';
 import 'package:full_stop/screens/home_screen.dart';
 import 'package:full_stop/screens/settings_screen.dart';
 import 'package:full_stop/services/calendar_service.dart';
@@ -55,20 +57,25 @@ Future<void> _loadFonts() async {
   }
 }
 
+/// The `periods_v1` value for a list of records. An open period has no `end`.
+String _recordsJson(List<Map<String, String?>> records) {
+  return records.map((record) {
+    final end = record['end'];
+    return end == null
+        ? '{"start":"${record['start']}"}'
+        : '{"start":"${record['start']}","end":"$end"}';
+  }).join(',');
+}
+
 Future<void> _captureHome(
   WidgetTester tester,
   List<Map<String, String?>> records,
   String goldenPath, {
   Palette palette = monoPalette,
 }) async {
-  final recordsJson = records.map((record) {
-    final end = record['end'];
-    return end == null
-        ? '{"start":"${record['start']}"}'
-        : '{"start":"${record['start']}","end":"$end"}';
-  }).join(',');
-
-  SharedPreferences.setMockInitialValues({'periods_v1': '[$recordsJson]'});
+  SharedPreferences.setMockInitialValues({
+    'periods_v1': '[${_recordsJson(records)}]',
+  });
   final periods = await PeriodStore.load();
 
   tester.view.physicalSize = const Size(1170, 2532);
@@ -139,6 +146,36 @@ Future<void> _captureSettings(
   await expectLater(find.byType(MaterialApp), matchesGoldenFile(goldenPath));
 }
 
+Future<void> _captureHistory(
+  WidgetTester tester,
+  String goldenPath, {
+  Palette palette = monoPalette,
+  bool editor = false,
+}) async {
+  SharedPreferences.setMockInitialValues({
+    'periods_v1':
+        '[${_recordsJson(_cycles(lastStartDaysAgo: 12, lastIsOpen: false))}]',
+  });
+  final periods = await PeriodStore.load();
+
+  tester.view.physicalSize = const Size(1170, 2532);
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+
+  await tester.pumpWidget(
+    MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: buildTheme(palette),
+      home: editor
+          ? EditPeriodScreen(store: periods, record: periods.records.last)
+          : HistoryScreen(periods: periods),
+    ),
+  );
+  await tester.pumpAndSettle();
+
+  await expectLater(find.byType(MaterialApp), matchesGoldenFile(goldenPath));
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -192,6 +229,18 @@ void main() {
       _cycles(lastStartDaysAgo: 12, lastIsOpen: false),
       '../screenshots/home-dark-orange.png',
       palette: darkOrangePalette,
+    );
+  });
+
+  testWidgets('history', (tester) async {
+    await _captureHistory(tester, '../screenshots/history.png');
+  });
+
+  testWidgets('history, edit a period', (tester) async {
+    await _captureHistory(
+      tester,
+      '../screenshots/history-edit.png',
+      editor: true,
     );
   });
 }

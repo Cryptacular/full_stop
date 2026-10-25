@@ -2,7 +2,7 @@
 
 ## What we are building
 
-**Full Stop**: a minimalist period tracker. Three screens: Home, Settings, Confirm Date.
+**Full Stop**: a minimalist period tracker. Five screens: Home, History, Edit Period, Settings, Confirm Date.
 Everything is stored on the device. Optional one-way sync of dates to a "Full Stop" Google Calendar.
 
 ## Features
@@ -20,6 +20,32 @@ Everything is stored on the device. Optional one-way sync of dates to a "Full St
   - Small caption under it: either "Based on your last 4 cycles" or "Based on a typical 29-day cycle".
   - If no period has ever been logged: "Log your first period to see an estimate".
 - A settings button (icon button, top right, tooltip "Settings").
+- A History icon button (top right, just left of the settings button, tooltip
+  "History") opens the History screen.
+
+### History screen
+- Lists every logged period, newest first. Each row shows the dates
+  ("14 Oct 2026 – 18 Oct 2026") and the length underneath ("5 days"). An open
+  period reads "14 Oct 2026 – ongoing" / "Ongoing".
+- Tapping a row opens the Edit Period screen for that period.
+- A "Log a past period" button at the bottom opens the Edit Period screen with
+  no dates chosen.
+- Empty state: "No periods logged yet."
+
+### Edit Period screen
+- Heading "Edit period", or "Log a past period" when adding one.
+- Two tappable date fields, Start and End, each opening `showDatePicker`.
+- Editing an existing period starts from its recorded dates. An open period's
+  end shows "Not finished", and the most recent period can be set back to
+  "Not finished yet" (clears the end) to correct an accidental "Period finished".
+- Logging a new period starts with both fields empty and Save disabled. Picking
+  a start date fills the end with a 5-day period (clamped to today), which the
+  user can then adjust.
+- Date limits: never in the future, end on or after start, no overlap with
+  another period, and only the most recent period may be left open. A rejected
+  date shows a snackbar and nothing is saved.
+- Save updates the record, which also reschedules reminders and the calendar,
+  then pops back to History.
 
 ### Confirm Date screen
 - Used by Home buttons AND by notification "Start now" buttons.
@@ -176,17 +202,22 @@ lib/
     calendar_service.dart
   screens/
     home_screen.dart
+    history_screen.dart          # list of logged periods
+    edit_period_screen.dart      # adjust dates / log a missed period
     confirm_date_screen.dart
     settings_screen.dart
   widgets/
     big_button.dart              # primary/secondary rounded buttons
     palette_option.dart          # one row in the palette selector
+    period_tile.dart             # one period in the history list
+    date_field.dart              # tappable date card in the editor
 test/
   date_utils_test.dart
   prediction_test.dart
   period_store_test.dart
   reminder_plan_test.dart
   calendar_events_test.dart
+  history_screen_test.dart
 ```
 
 Wiring: `main()` creates `PeriodStore`, `SettingsStore`, `NotificationService`, `CalendarService`, passes them down through constructors (no globals except the `navigatorKey` and the notification background handler). Whenever `PeriodStore` or `SettingsStore` changes, a small coordinator in `app.dart` calls `notificationService.rescheduleAll(...)` and, if connected, `calendarService.sync(...)`.

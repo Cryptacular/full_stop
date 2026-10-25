@@ -79,5 +79,9 @@ void main() {
     test('formatLong', () {
       expect(formatLong(DateTime(2026, 11, 14)), 'Saturday 14 November 2026');
     });
+
+    test('formatMedium', () {
+      expect(formatMedium(DateTime(2026, 11, 14)), '14 Nov 2026');
+    });
   });
 }

@@ -12,6 +12,12 @@ class PeriodRecord {
 
   bool get isOpen => end == null;
 
+  /// Calendar days the period covered, or null while it is still open.
+  int? get lengthDays {
+    final last = end;
+    return last == null ? null : daysBetween(start, last) + 1;
+  }
+
   PeriodRecord copyWith({DateTime? start, DateTime? end}) =>
       PeriodRecord(start: start ?? this.start, end: end ?? this.end);
 

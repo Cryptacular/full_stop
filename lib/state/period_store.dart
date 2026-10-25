@@ -109,6 +109,75 @@ class PeriodStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Logs a period that has already finished, for example one the user forgot
+  /// to record at the time. [end] must be on or after [start].
+  Future<void> addPastPeriod({
+    required DateTime start,
+    required DateTime end,
+  }) async {
+    final record = PeriodRecord(start: start, end: end);
+    _check(record);
+    _records.add(record);
+    _records.sort((a, b) => a.start.compareTo(b.start));
+    await _save();
+    notifyListeners();
+  }
+
+  /// Replaces the dates of [original], which must be one of [records].
+  ///
+  /// A null [end] leaves the period open, which is only allowed for the most
+  /// recent period (the user is on it now).
+  Future<void> updatePeriod(
+    PeriodRecord original, {
+    required DateTime start,
+    DateTime? end,
+  }) async {
+    final index = _records.indexWhere((record) => identical(record, original));
+    if (index < 0) {
+      throw ArgumentError('That period is no longer recorded.');
+    }
+    final updated = PeriodRecord(start: start, end: end);
+    if (updated == original) return;
+    _check(updated, ignoring: index);
+    _records[index] = updated;
+    _records.sort((a, b) => a.start.compareTo(b.start));
+    await _save();
+    notifyListeners();
+  }
+
+  /// Throws [ArgumentError] with a human-readable message when [candidate]
+  /// cannot be stored next to the other records.
+  void _check(PeriodRecord candidate, {int? ignoring}) {
+    final start = candidate.start;
+    final end = candidate.end;
+    if (start.isAfter(today())) {
+      throw ArgumentError('A period cannot start in the future.');
+    }
+    if (end != null) {
+      if (end.isAfter(today())) {
+        throw ArgumentError('A period cannot end in the future.');
+      }
+      if (end.isBefore(start)) {
+        throw ArgumentError('A period cannot end before it started.');
+      }
+    }
+
+    for (var i = 0; i < _records.length; i++) {
+      if (i == ignoring) continue;
+      final other = _records[i];
+      if (end == null && other.start.isAfter(start)) {
+        throw ArgumentError('Only the most recent period can be in progress.');
+      }
+      // Two periods overlap unless one ends before the other starts. An open
+      // period counts as running until the end of time.
+      final startsAfterOtherEnd = other.end != null && start.isAfter(other.end!);
+      final otherStartsAfterEnd = end != null && other.start.isAfter(end);
+      if (!startsAfterOtherEnd && !otherStartsAfterEnd) {
+        throw ArgumentError('That overlaps another logged period.');
+      }
+    }
+  }
+
   Future<void> _save() async {
     final json = jsonEncode(_records.map((record) => record.toJson()).toList());
     await _prefs.setString(storageKey, json);

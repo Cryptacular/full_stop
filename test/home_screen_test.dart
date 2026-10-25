@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:full_stop/logic/date_utils.dart';
 import 'package:full_stop/screens/home_screen.dart';
+import 'package:full_stop/screens/history_screen.dart';
 import 'package:full_stop/state/period_store.dart';
 import 'package:full_stop/theme.dart';
 import 'package:full_stop/models/palette.dart';
@@ -104,5 +105,17 @@ void main() {
     expect(find.text('Period started'), findsOneWidget);
     expect(find.textContaining('Next period expected around'), findsOneWidget);
     expect(find.text('Based on a typical 29-day cycle'), findsOneWidget);
+  });
+
+  testWidgets('the History button opens the history screen', (tester) async {
+    final periods = await PeriodStore.load();
+    await pumpHome(tester, periods);
+
+    expect(find.byTooltip('History'), findsOneWidget);
+    await tester.tap(find.byTooltip('History'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HistoryScreen), findsOneWidget);
+    expect(find.text('Log a past period'), findsOneWidget);
   });
 }

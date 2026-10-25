@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:full_stop/logic/date_utils.dart';
+import 'package:full_stop/models/period_record.dart';
 import 'package:full_stop/state/period_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -143,5 +144,182 @@ void main() {
     expect(store.isOnPeriod, isTrue);
     expect(store.last!.start, DateTime(2025, 12, 20));
     expect(store.daysSinceLastStart(today()), greaterThan(300));
+  });
+
+  group('logging a past period', () {
+    test('adds a finished period and persists it', () async {
+      final store = await PeriodStore.load();
+      final start = addDays(today(), -40);
+      final end = addDays(start, 4);
+
+      await store.addPastPeriod(start: start, end: end);
+
+      expect(store.records, hasLength(1));
+      expect(store.records.single.start, start);
+      expect(store.records.single.end, end);
+      expect(store.records.single.lengthDays, 5);
+      expect(store.isOnPeriod, isFalse);
+
+      final reloaded = await PeriodStore.load();
+      expect(reloaded.records.single.end, end);
+    });
+
+    test('keeps records sorted by start', () async {
+      final store = await PeriodStore.load();
+      final newer = addDays(today(), -10);
+      final older = addDays(today(), -40);
+
+      await store.addPastPeriod(start: newer, end: addDays(newer, 4));
+      await store.addPastPeriod(start: older, end: addDays(older, 4));
+
+      expect(store.records.map((r) => r.start), [older, newer]);
+    });
+
+    test('rejects a period that overlaps another', () async {
+      final store = await PeriodStore.load();
+      final start = addDays(today(), -40);
+      await store.addPastPeriod(start: start, end: addDays(start, 4));
+
+      expect(
+        () => store.addPastPeriod(
+          start: addDays(start, 3),
+          end: addDays(start, 8),
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('rejects an end before the start', () async {
+      final store = await PeriodStore.load();
+      final start = addDays(today(), -40);
+
+      expect(
+        () => store.addPastPeriod(start: start, end: addDays(start, -1)),
+        throwsArgumentError,
+      );
+    });
+
+    test('rejects dates in the future', () async {
+      final store = await PeriodStore.load();
+
+      expect(
+        () => store.addPastPeriod(
+          start: addDays(today(), 1),
+          end: addDays(today(), 3),
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => store.addPastPeriod(start: today(), end: addDays(today(), 1)),
+        throwsArgumentError,
+      );
+    });
+  });
+
+  group('editing a period', () {
+    test('moves the dates and persists them', () async {
+      final store = await PeriodStore.load();
+      final start = addDays(today(), -40);
+      await store.addPastPeriod(start: start, end: addDays(start, 4));
+
+      await store.updatePeriod(
+        store.records.single,
+        start: addDays(start, 1),
+        end: addDays(start, 6),
+      );
+
+      expect(store.records.single.start, addDays(start, 1));
+      expect(store.records.single.end, addDays(start, 6));
+
+      final reloaded = await PeriodStore.load();
+      expect(reloaded.records.single.start, addDays(start, 1));
+      expect(reloaded.records.single.end, addDays(start, 6));
+    });
+
+    test('rejects a move onto another period', () async {
+      final store = await PeriodStore.load();
+      final first = addDays(today(), -40);
+      final second = addDays(today(), -10);
+      await store.addPastPeriod(start: first, end: addDays(first, 4));
+      await store.addPastPeriod(start: second, end: addDays(second, 4));
+
+      expect(
+        () => store.updatePeriod(
+          store.records.first,
+          start: first,
+          end: addDays(second, 1),
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('re-sorts when a period moves before another', () async {
+      final store = await PeriodStore.load();
+      final first = addDays(today(), -40);
+      final second = addDays(today(), -10);
+      await store.addPastPeriod(start: first, end: addDays(first, 4));
+      await store.addPastPeriod(start: second, end: addDays(second, 4));
+
+      final moved = addDays(today(), -60);
+      await store.updatePeriod(
+        store.records.last,
+        start: moved,
+        end: addDays(moved, 4),
+      );
+
+      expect(store.records.map((r) => r.start), [moved, first]);
+    });
+
+    test('can reopen the most recent period', () async {
+      final store = await PeriodStore.load();
+      final start = addDays(today(), -6);
+      await store.startPeriod(start);
+      await store.endPeriod(addDays(start, 4));
+      expect(store.isOnPeriod, isFalse);
+
+      await store.updatePeriod(store.records.single, start: start, end: null);
+
+      expect(store.isOnPeriod, isTrue);
+      expect(store.last!.end, isNull);
+    });
+
+    test('cannot reopen an older period', () async {
+      final store = await PeriodStore.load();
+      final older = addDays(today(), -40);
+      final newer = addDays(today(), -10);
+      await store.addPastPeriod(start: older, end: addDays(older, 4));
+      await store.addPastPeriod(start: newer, end: addDays(newer, 4));
+
+      expect(
+        () => store.updatePeriod(store.records.first, start: older, end: null),
+        throwsArgumentError,
+      );
+    });
+
+    test('rejects a period that is not recorded', () async {
+      final store = await PeriodStore.load();
+      final start = addDays(today(), -3);
+
+      expect(
+        () => store.updatePeriod(
+          PeriodRecord(start: start),
+          start: start,
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('saving unchanged dates does not notify', () async {
+      final store = await PeriodStore.load();
+      final start = addDays(today(), -40);
+      final end = addDays(start, 4);
+      await store.addPastPeriod(start: start, end: end);
+
+      var notifications = 0;
+      store.addListener(() => notifications++);
+      await store.updatePeriod(store.records.single, start: start, end: end);
+
+      expect(notifications, 0);
+    });
   });
 }

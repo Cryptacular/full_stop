@@ -6,6 +6,7 @@ import '../state/period_store.dart';
 import '../theme.dart';
 import '../widgets/big_button.dart';
 import 'confirm_date_screen.dart';
+import 'history_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
@@ -40,6 +41,12 @@ class HomeScreen extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
+                      IconButton(
+                        tooltip: 'History',
+                        icon: const Icon(Icons.history),
+                        onPressed: () => _openHistory(context),
+                      ),
+                      const SizedBox(width: 8),
                       IconButton(
                         tooltip: 'Settings',
                         icon: const Icon(Icons.settings_outlined),
@@ -106,6 +113,14 @@ class HomeScreen extends StatelessWidget {
   void _openSettings(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(builder: settingsScreenBuilder),
+    );
+  }
+
+  void _openHistory(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => HistoryScreen(periods: periods),
+      ),
     );
   }
 

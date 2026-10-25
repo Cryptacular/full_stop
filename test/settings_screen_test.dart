@@ -17,7 +17,8 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('connect explains that Google is not configured', (tester) async {
+  testWidgets('connect explains that Google sign-in is not available',
+      (tester) async {
     final periods = await PeriodStore.load();
     final settings = await SettingsStore.load();
     await tester.pumpWidget(
@@ -27,7 +28,7 @@ void main() {
           periods: periods,
           settings: settings,
           notifications: NotificationService(),
-          calendar: CalendarService(settings: settings),
+          calendar: _UnavailableCalendar(settings: settings),
           onNotificationsChanged: () async {},
         ),
       ),
@@ -70,4 +71,15 @@ void main() {
     expect(find.byType(SwitchListTile), findsNWidgets(ReminderType.values.length));
     expect(find.text('3 days after my period starts'), findsOneWidget);
   });
+}
+
+/// Behaves like an app with no Google client IDs, whatever `lib/config.dart`
+/// happens to contain.
+class _UnavailableCalendar extends CalendarService {
+  _UnavailableCalendar({required super.settings});
+
+  @override
+  Future<void> connect() async {
+    throw StateError('not configured');
+  }
 }

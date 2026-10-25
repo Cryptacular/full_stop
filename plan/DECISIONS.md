@@ -78,6 +78,18 @@ Pre-made decisions already baked into the plan:
 - Contrast is enforced by `test/theme_test.dart` (>= 7:1 foreground/background, >= 4.5:1 muted/background and accent/onAccent) instead of the old greyscale assertions.
 - The palette selector reuses `InkWell` rows (`lib/widgets/palette_option.dart`) rather than `RadioListTile`, which keeps the swatch layout simple and avoids the deprecated `Radio.groupValue` API.
 
+## History (requested by the human)
+
+- History is opened by a History icon button in Home's top bar, right-aligned just left of the settings icon with an 8px gap, so the single primary button at the bottom of Home stays the one main action.
+- The list is newest first. Each row is tappable and opens the Edit Period screen; the "Log a past period" button at the bottom is a secondary button.
+- `PeriodStore.addPastPeriod(start, end)` and `updatePeriod(original, start, end)` share one validator: no future dates, end on or after start, no overlap with another record, and only the most recent period may have no end. They deliberately do not apply the 365-day window used by `startPeriod`, so a period recorded long ago can still be corrected.
+- The editor still limits *new* dates to 365 days back (same as Home). When an existing record is older than that, its own start date is used as the picker's lower bound so it remains editable.
+- A new past period needs both dates: an ongoing period is logged through Home's "Period started" with a changed date, so the editor never creates a second open period. Picking a start date prefills the end with a 5-day period (clamped to today).
+- Only the most recent period can be open. Its editor offers "Not finished yet" to clear the end, which is the only way to undo an accidental "Period finished".
+- No delete. A wrongly logged period is corrected by moving its dates. Add one if the human asks for it.
+- `updatePeriod` returns early when the dates are unchanged, so opening a period's editor and pressing Save does not reschedule reminders or sync the calendar.
+- Saving goes through `PeriodStore.notifyListeners`, so the existing coordinator in `app.dart` reschedules reminders and syncs the calendar without any new wiring.
+
 
 
 
