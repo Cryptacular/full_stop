@@ -33,6 +33,9 @@ shows "Google sign-in is not set up yet".
 
 ## Notes
 
+- Six colour palettes, picked in Settings and stored on the device; the choice
+  survives a restart. The default is Greyscale. Palettes live in
+  `lib/models/palette.dart`.
 - Build steps and design decisions: `plan/`.
 - Device checks for notifications: `plan/MANUAL-TESTS.md`.
 - Reminders fire at 09:00 local time; notifications use inexact scheduling.

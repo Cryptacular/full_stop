@@ -16,6 +16,7 @@ import 'package:full_stop/services/notification_service.dart';
 import 'package:full_stop/state/period_store.dart';
 import 'package:full_stop/state/settings_store.dart';
 import 'package:full_stop/theme.dart';
+import 'package:full_stop/models/palette.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Four finished 30-day cycles. [lastStartDaysAgo] sets the latest start and
@@ -57,8 +58,9 @@ Future<void> _loadFonts() async {
 Future<void> _captureHome(
   WidgetTester tester,
   List<Map<String, String?>> records,
-  String goldenPath,
-) async {
+  String goldenPath, {
+  Palette palette = monoPalette,
+}) async {
   final recordsJson = records.map((record) {
     final end = record['end'];
     return end == null
@@ -76,7 +78,7 @@ Future<void> _captureHome(
   await tester.pumpWidget(
     MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: buildTheme(),
+      theme: buildTheme(palette),
       home: HomeScreen(
         periods: periods,
         settingsScreenBuilder: (_) => const SizedBox(),
@@ -88,8 +90,13 @@ Future<void> _captureHome(
   await expectLater(find.byType(MaterialApp), matchesGoldenFile(goldenPath));
 }
 
-Future<void> _captureSettings(WidgetTester tester, String goldenPath) async {
-  SharedPreferences.setMockInitialValues({});
+Future<void> _captureSettings(
+  WidgetTester tester,
+  String goldenPath, {
+  Palette palette = monoPalette,
+  double scrollBy = 0,
+}) async {
+  SharedPreferences.setMockInitialValues({'theme_palette': palette.id});
   final periods = await PeriodStore.load();
   final settings = await SettingsStore.load();
   final notifications = NotificationService();
@@ -103,7 +110,7 @@ Future<void> _captureSettings(WidgetTester tester, String goldenPath) async {
   await tester.pumpWidget(
     MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: buildTheme(),
+      theme: buildTheme(palette),
       home: const Scaffold(),
     ),
   );
@@ -123,6 +130,11 @@ Future<void> _captureSettings(WidgetTester tester, String goldenPath) async {
         ),
   );
   await tester.pumpAndSettle();
+
+  if (scrollBy != 0) {
+    await tester.drag(find.byType(ListView), Offset(0, -scrollBy));
+    await tester.pumpAndSettle();
+  }
 
   await expectLater(find.byType(MaterialApp), matchesGoldenFile(goldenPath));
 }
@@ -148,7 +160,38 @@ void main() {
     );
   });
 
-  testWidgets('settings', (tester) async {
-    await _captureSettings(tester, '../screenshots/settings.png');
+  testWidgets('settings, palette selector', (tester) async {
+    await _captureSettings(
+      tester,
+      '../screenshots/settings.png',
+      scrollBy: 470,
+    );
+  });
+
+  testWidgets('settings, purple palette', (tester) async {
+    await _captureSettings(
+      tester,
+      '../screenshots/settings-purple.png',
+      palette: purplePalette,
+      scrollBy: 470,
+    );
+  });
+
+  testWidgets('home, cream and teal', (tester) async {
+    await _captureHome(
+      tester,
+      _cycles(lastStartDaysAgo: 3, lastIsOpen: true),
+      '../screenshots/home-cream-teal.png',
+      palette: creamTealPalette,
+    );
+  });
+
+  testWidgets('home, dark grey and orange', (tester) async {
+    await _captureHome(
+      tester,
+      _cycles(lastStartDaysAgo: 12, lastIsOpen: false),
+      '../screenshots/home-dark-orange.png',
+      palette: darkOrangePalette,
+    );
   });
 }

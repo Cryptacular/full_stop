@@ -67,6 +67,17 @@ Pre-made decisions already baked into the plan:
 - "Period finished" and "Start now" are ignored by the app when they do not match the current state (tapping "Period finished" while not on a period, or "Start now" while on one), so a stale notification cannot open a screen it cannot save.
 - `Turn off reminders` now turns off all five switches (the pre-made "all reminder types" decision still holds).
 
+## Colour palettes (requested by the human, overrides the old greyscale rule)
+
+- The human asked for selectable colour palettes, so the "greyscale only, no hue anywhere" rule in `AGENTS.md` (constraint 4) is replaced by "colours come only from the selected palette". `AGENTS.md`, `plan/00-overview.md` and the tests were updated; nothing else in the design rules changed.
+- Palettes live in `lib/models/palette.dart` as const data. Each one names its `id` (storage value), display `name` and `brightness`, plus the three colours the human picks (`background`, `foreground`, `accent`) and five supporting shades (`surface`, `muted`, `faint`, `border`, `onAccent`) so every Material surface stays readable without deriving shades at runtime.
+- Six options: Greyscale (default, the previous design), Cream & teal, Dark grey & orange (the only dark palette), Purple, Blue, Maroon.
+- `buildTheme(palette)` now takes the palette; screens still read colours only from `Theme.of(context)`, so no screen changed.
+- Storage: `SettingsStore.paletteKey = 'theme_palette'`; `SettingsStore.palette` falls back to Greyscale when the key is missing or unknown. `App` wraps `MaterialApp` in a `ListenableBuilder` on `SettingsStore`, so a palette change repaints immediately and the saved id is used on the next launch.
+- `SettingsStore.setPalette` returns early when the id is unchanged, so tapping the current palette does not rebuild the app.
+- Contrast is enforced by `test/theme_test.dart` (>= 7:1 foreground/background, >= 4.5:1 muted/background and accent/onAccent) instead of the old greyscale assertions.
+- The palette selector reuses `InkWell` rows (`lib/widgets/palette_option.dart`) rather than `RadioListTile`, which keeps the swatch layout simple and avoids the deprecated `Radio.groupValue` API.
+
 
 
 

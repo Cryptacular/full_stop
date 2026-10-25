@@ -4,6 +4,7 @@ import 'package:full_stop/logic/date_utils.dart';
 import 'package:full_stop/screens/home_screen.dart';
 import 'package:full_stop/state/period_store.dart';
 import 'package:full_stop/theme.dart';
+import 'package:full_stop/models/palette.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -16,7 +17,7 @@ void main() {
   Future<void> pumpHome(WidgetTester tester, PeriodStore periods) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: buildTheme(),
+        theme: buildTheme(monoPalette),
         home: HomeScreen(
           periods: periods,
           settingsScreenBuilder: (_) => const Scaffold(),
@@ -68,7 +69,7 @@ void main() {
     await periods.startPeriod(addDays(today(), -3));
     await tester.pumpWidget(
       MaterialApp(
-        theme: buildTheme(),
+        theme: buildTheme(monoPalette),
         home: MediaQuery(
           data: const MediaQueryData(textScaler: TextScaler.linear(1.5)),
           child: HomeScreen(

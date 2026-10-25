@@ -123,19 +123,22 @@ class _AppState extends State<App> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Full Stop',
-      debugShowCheckedModeBanner: false,
-      navigatorKey: navigatorKey,
-      theme: buildTheme(),
-      home: HomeScreen(
-        periods: widget.periods,
-        settingsScreenBuilder: (_) => SettingsScreen(
+    return ListenableBuilder(
+      listenable: widget.settings,
+      builder: (context, _) => MaterialApp(
+        title: 'Full Stop',
+        debugShowCheckedModeBanner: false,
+        navigatorKey: navigatorKey,
+        theme: buildTheme(widget.settings.palette),
+        home: HomeScreen(
           periods: widget.periods,
-          settings: widget.settings,
-          notifications: widget.notifications,
-          calendar: widget.calendar,
-          onNotificationsChanged: _refreshNotifications,
+          settingsScreenBuilder: (_) => SettingsScreen(
+            periods: widget.periods,
+            settings: widget.settings,
+            notifications: widget.notifications,
+            calendar: widget.calendar,
+            onNotificationsChanged: _refreshNotifications,
+          ),
         ),
       ),
     );

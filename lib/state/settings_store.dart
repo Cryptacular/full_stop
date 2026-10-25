@@ -1,14 +1,17 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/palette.dart';
 import '../models/reminder_type.dart';
 
-/// Owns the notification switches and the Google Calendar connection flags.
+/// Owns the notification switches, the colour palette and the Google Calendar
+/// connection flags.
 class SettingsStore extends ChangeNotifier {
   static const String gcalConnectedKey = 'gcal_connected';
   static const String gcalCalendarIdKey = 'gcal_calendar_id';
   static const String gcalEmailKey = 'gcal_email';
   static const String gcalLastSyncOkKey = 'gcal_last_sync_ok';
+  static const String paletteKey = 'theme_palette';
 
   final SharedPreferences _prefs;
 
@@ -37,6 +40,17 @@ class SettingsStore extends ChangeNotifier {
     for (final type in ReminderType.values) {
       await _prefs.setBool(type.prefKey, false);
     }
+    notifyListeners();
+  }
+
+  /// The chosen palette, falling back to the default when nothing is stored.
+  Palette get palette => paletteById(_prefs.getString(paletteKey));
+
+  String get paletteId => palette.id;
+
+  Future<void> setPalette(String id) async {
+    if (id == paletteId) return;
+    await _prefs.setString(paletteKey, id);
     notifyListeners();
   }
 

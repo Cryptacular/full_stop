@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../config.dart';
+import '../models/palette.dart';
 import '../models/reminder_type.dart';
 import '../services/calendar_service.dart';
 import '../services/notification_service.dart';
@@ -8,6 +9,7 @@ import '../state/period_store.dart';
 import '../state/settings_store.dart';
 import '../theme.dart';
 import '../widgets/big_button.dart';
+import '../widgets/palette_option.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
@@ -155,6 +157,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 );
               },
+            ),
+            const SizedBox(height: kSpaceBetweenGroups),
+            Text('Colour palette', style: textTheme.headlineMedium),
+            const SizedBox(height: kSpaceWithinGroup),
+            ListenableBuilder(
+              listenable: widget.settings,
+              builder: (context, _) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final palette in palettes)
+                    PaletteOption(
+                      palette: palette,
+                      selected: palette.id == widget.settings.paletteId,
+                      onTap: () => widget.settings.setPalette(palette.id),
+                    ),
+                ],
+              ),
             ),
             const SizedBox(height: kSpaceBetweenGroups),
             Text('Google Calendar', style: textTheme.headlineMedium),

@@ -7,6 +7,7 @@ import 'package:full_stop/services/notification_service.dart';
 import 'package:full_stop/state/period_store.dart';
 import 'package:full_stop/state/settings_store.dart';
 import 'package:full_stop/theme.dart';
+import 'package:full_stop/models/palette.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -17,16 +18,11 @@ void main() {
   });
 
   testWidgets('connect explains that Google is not configured', (tester) async {
-    // Tall enough that the whole list is built; the ListView is lazy.
-    tester.view.physicalSize = const Size(1170, 3600);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
-
     final periods = await PeriodStore.load();
     final settings = await SettingsStore.load();
     await tester.pumpWidget(
       MaterialApp(
-        theme: buildTheme(),
+        theme: buildTheme(monoPalette),
         home: SettingsScreen(
           periods: periods,
           settings: settings,
@@ -38,6 +34,11 @@ void main() {
     );
 
     final connectButton = find.text('Connect Google Calendar');
+    await tester.scrollUntilVisible(
+      connectButton,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.ensureVisible(connectButton);
     await tester.pumpAndSettle();
     await tester.tap(connectButton);
@@ -55,7 +56,7 @@ void main() {
     final settings = await SettingsStore.load();
     await tester.pumpWidget(
       MaterialApp(
-        theme: buildTheme(),
+        theme: buildTheme(monoPalette),
         home: SettingsScreen(
           periods: periods,
           settings: settings,

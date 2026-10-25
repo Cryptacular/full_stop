@@ -32,12 +32,21 @@ Everything is stored on the device. Optional one-way sync of dates to a "Full St
   - Status line: "Notifications are allowed" / "Notifications are off".
   - If off: button "Allow notifications". It requests OS permission; if still not granted afterwards (user previously denied, or OS will not show the dialog again), open the app's OS notification settings.
   - If on: a quiet text button "Manage in system settings" (opens OS notification settings for this app).
-  - Four switches (disabled and greyed while OS permission is off):
+  - Five switches (disabled and greyed while OS permission is off):
     1. 3 days before expected period
     2. On the expected day
     3. 2 days late
     4. 7 days late
+    5. 3 days after my period starts
   - Re-check permission status when the app returns to foreground.
+- **Colour palette** section
+  - One tappable row per palette in `lib/models/palette.dart`, each showing the
+    palette name, three swatches (background, foreground, accent) and a check
+    mark on the current one.
+  - Tapping a row applies the theme immediately and stores the choice, so the
+    app opens with the same palette next time.
+  - Options: Greyscale (default), Cream & teal, Dark grey & orange, Purple,
+    Blue, Maroon.
 - **Google Calendar** section
   - Not connected: text "Add your periods to a calendar called Full Stop" and button "Connect Google Calendar".
   - Connected: text "Connected as <email>", a status line ("Synced" / "Sync failed. Will retry on next change"), and button "Disconnect" (shows a confirm dialog: "This removes the Full Stop calendar from your Google account.").
@@ -117,16 +126,29 @@ class PeriodRecord { final DateTime start; final DateTime? end; }  // dates are 
 
 ## Design (spec)
 
-- Greyscale only. Palette (`lib/theme.dart`):
-  - ink `0xFF111111`, grey700 `0xFF555555`, grey500 `0xFF8A8A8A`, grey300 `0xFFD0D0D0`, grey100 `0xFFF2F2F2`, white `0xFFFFFFFF`.
-  - Scaffold background: grey100. Cards/surfaces: white. Text: ink, secondary text: grey700.
-- Material 3, but set `surfaceTint` to transparent and explicitly theme: `ColorScheme`, `FilledButton`, `OutlinedButton`, `TextButton`, `Switch`, `Dialog`, `DatePicker`, `SnackBar`, `AppBar` so nothing falls back to purple/blue.
+- Colours come from the selected palette (`lib/models/palette.dart`), never
+  from literals in screens. Every palette is defined by a background, a
+  foreground and an accent colour, plus fixed supporting shades (`surface`,
+  `muted`, `faint`, `border`, `onAccent`) so every surface stays readable.
+  Default: Greyscale (background `0xFFF2F2F2`, surface `0xFFFFFFFF`, text
+  `0xFF111111`).
+- `buildTheme(palette)` (`lib/theme.dart`) is the only place colours are turned
+  into a `ThemeData`; screens read colours from `Theme.of(context)`.
+- Material 3, but set `surfaceTint` to transparent and explicitly theme:
+  `ColorScheme`, `FilledButton`, `OutlinedButton`, `TextButton`, `Switch`,
+  `Dialog`, `DatePicker`, `SnackBar`, `AppBar` so nothing falls back to a
+  Material default colour.
+- Text contrast inside every palette is at least 7:1 (text on background) and
+  4.5:1 (accent with its on-colour, secondary text); `test/theme_test.dart`
+  enforces it.
 - Font: DM Sans, bundled as an asset (see step 1). Single constant `kFontFamily`.
 - Sizes: body 18, secondary 16, buttons 20 (w600), screen titles 28, home number 120 (w300).
 - Spacing: screen padding 32 on all sides, 24 between groups, 16 within groups.
-- Buttons: height 64, full width, border radius 24. Primary = ink fill with white text. Secondary = white fill, grey300 1px outline, ink text.
+- Buttons: height 64, full width, border radius 24. Primary = accent fill with
+  `onAccent` text. Secondary = surface fill, border 1px outline, foreground text.
 - No gradients, no shadows, no illustrations.
-- Light theme only.
+- One palette is dark (Dark grey & orange); the rest are light. The theme's
+  brightness always comes from the palette.
 
 ## Architecture
 
@@ -145,9 +167,10 @@ lib/
   models/
     period_record.dart
     reminder_type.dart
+    palette.dart                 # the colour palettes + paletteById
   state/
     period_store.dart            # ChangeNotifier, owns records, persists
-    settings_store.dart          # ChangeNotifier, notification toggles + gcal flags
+    settings_store.dart          # ChangeNotifier, notification toggles, palette, gcal flags
   services/
     notification_service.dart
     calendar_service.dart
@@ -157,6 +180,7 @@ lib/
     settings_screen.dart
   widgets/
     big_button.dart              # primary/secondary rounded buttons
+    palette_option.dart          # one row in the palette selector
 test/
   date_utils_test.dart
   prediction_test.dart

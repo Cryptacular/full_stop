@@ -1,12 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Greyscale palette. No hue is used anywhere in the app.
-const Color ink = Color(0xFF111111);
-const Color grey700 = Color(0xFF555555);
-const Color grey500 = Color(0xFF8A8A8A);
-const Color grey300 = Color(0xFFD0D0D0);
-const Color grey100 = Color(0xFFF2F2F2);
-const Color white = Color(0xFFFFFFFF);
+import 'models/palette.dart';
 
 /// Font family bundled in `assets/fonts`.
 const String kFontFamily = 'DMSans';
@@ -17,27 +11,29 @@ const double kSpaceWithinGroup = 16;
 const double kButtonHeight = 64;
 const double kButtonRadius = 24;
 
-ThemeData buildTheme() {
-  final colorScheme = const ColorScheme(
-    brightness: Brightness.light,
-    primary: ink,
-    onPrimary: white,
-    secondary: ink,
-    onSecondary: white,
-    error: ink,
-    onError: white,
-    surface: white,
-    onSurface: ink,
+/// Builds the whole app theme from [palette]. Nothing falls back to a Material
+/// default colour, so a palette change is visible on every screen and dialog.
+ThemeData buildTheme(Palette palette) {
+  final colorScheme = ColorScheme(
+    brightness: palette.brightness,
+    primary: palette.accent,
+    onPrimary: palette.onAccent,
+    secondary: palette.accent,
+    onSecondary: palette.onAccent,
+    error: palette.accent,
+    onError: palette.onAccent,
+    surface: palette.surface,
+    onSurface: palette.foreground,
     surfaceTint: Colors.transparent,
-    onSurfaceVariant: grey700,
-    outline: grey300,
-    outlineVariant: grey300,
+    onSurfaceVariant: palette.muted,
+    outline: palette.border,
+    outlineVariant: palette.border,
     shadow: Colors.transparent,
-    scrim: ink,
-    inverseSurface: ink,
-    onInverseSurface: white,
-    inversePrimary: grey300,
-    surfaceContainerHighest: grey100,
+    scrim: palette.foreground,
+    inverseSurface: palette.foreground,
+    onInverseSurface: palette.background,
+    inversePrimary: palette.border,
+    surfaceContainerHighest: palette.background,
   );
 
   final textTheme = const TextTheme(
@@ -50,14 +46,14 @@ ThemeData buildTheme() {
     bodySmall: TextStyle(fontSize: 16),
     labelLarge: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
   ).apply(
-    bodyColor: ink,
-    displayColor: ink,
+    bodyColor: palette.foreground,
+    displayColor: palette.foreground,
     fontFamily: kFontFamily,
   );
 
   final secondaryTextTheme = textTheme.copyWith(
-    bodyMedium: textTheme.bodyMedium?.copyWith(color: grey700),
-    bodySmall: textTheme.bodySmall?.copyWith(color: grey500),
+    bodyMedium: textTheme.bodyMedium?.copyWith(color: palette.muted),
+    bodySmall: textTheme.bodySmall?.copyWith(color: palette.faint),
   );
 
   const buttonShape = RoundedRectangleBorder(
@@ -68,30 +64,30 @@ ThemeData buildTheme() {
     useMaterial3: true,
     colorScheme: colorScheme,
     fontFamily: kFontFamily,
-    scaffoldBackgroundColor: grey100,
-    canvasColor: grey100,
-    disabledColor: grey300,
-    dividerColor: grey300,
+    scaffoldBackgroundColor: palette.background,
+    canvasColor: palette.background,
+    disabledColor: palette.border,
+    dividerColor: palette.border,
     splashFactory: InkRipple.splashFactory,
     textTheme: secondaryTextTheme,
     primaryTextTheme: secondaryTextTheme,
-    iconTheme: const IconThemeData(color: ink, size: 28),
+    iconTheme: IconThemeData(color: palette.foreground, size: 28),
     appBarTheme: AppBarTheme(
-      backgroundColor: grey100,
-      foregroundColor: ink,
+      backgroundColor: palette.background,
+      foregroundColor: palette.foreground,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       centerTitle: false,
       titleTextStyle: textTheme.headlineMedium,
-      iconTheme: const IconThemeData(color: ink, size: 28),
-      actionsIconTheme: const IconThemeData(color: ink, size: 28),
+      iconTheme: IconThemeData(color: palette.foreground, size: 28),
+      actionsIconTheme: IconThemeData(color: palette.foreground, size: 28),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: ink,
-        foregroundColor: white,
-        disabledBackgroundColor: grey300,
-        disabledForegroundColor: white,
+        backgroundColor: palette.accent,
+        foregroundColor: palette.onAccent,
+        disabledBackgroundColor: palette.border,
+        disabledForegroundColor: palette.muted,
         minimumSize: const Size.fromHeight(kButtonHeight),
         shape: buttonShape,
         textStyle: textTheme.labelLarge,
@@ -100,10 +96,10 @@ ThemeData buildTheme() {
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        backgroundColor: white,
-        foregroundColor: ink,
-        disabledForegroundColor: grey500,
-        side: const BorderSide(color: grey300, width: 1),
+        backgroundColor: palette.surface,
+        foregroundColor: palette.foreground,
+        disabledForegroundColor: palette.faint,
+        side: BorderSide(color: palette.border, width: 1),
         minimumSize: const Size.fromHeight(kButtonHeight),
         shape: buttonShape,
         textStyle: textTheme.labelLarge,
@@ -112,7 +108,7 @@ ThemeData buildTheme() {
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: grey700,
+        foregroundColor: palette.muted,
         textStyle: textTheme.bodyLarge,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(12)),
@@ -122,25 +118,31 @@ ThemeData buildTheme() {
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.disabled)) {
-          return white;
+          return palette.surface;
         }
-        return states.contains(WidgetState.selected) ? white : grey500;
+        return states.contains(WidgetState.selected)
+            ? palette.onAccent
+            : palette.faint;
       }),
       trackColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.disabled)) {
-          return grey100;
+          return palette.background;
         }
-        return states.contains(WidgetState.selected) ? ink : grey300;
+        return states.contains(WidgetState.selected)
+            ? palette.accent
+            : palette.border;
       }),
       trackOutlineColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.disabled)) {
-          return grey300;
+          return palette.border;
         }
-        return states.contains(WidgetState.selected) ? ink : grey500;
+        return states.contains(WidgetState.selected)
+            ? palette.accent
+            : palette.faint;
       }),
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: white,
+      backgroundColor: palette.surface,
       surfaceTintColor: Colors.transparent,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(kButtonRadius)),
@@ -149,66 +151,71 @@ ThemeData buildTheme() {
       contentTextStyle: textTheme.bodyMedium,
     ),
     datePickerTheme: DatePickerThemeData(
-      backgroundColor: white,
+      backgroundColor: palette.surface,
       surfaceTintColor: Colors.transparent,
-      headerBackgroundColor: grey100,
-      headerForegroundColor: ink,
+      headerBackgroundColor: palette.background,
+      headerForegroundColor: palette.foreground,
       headerHeadlineStyle: textTheme.headlineMedium,
       headerHelpStyle: secondaryTextTheme.bodyMedium,
       weekdayStyle: secondaryTextTheme.bodyMedium,
       dayStyle: textTheme.bodyLarge,
       yearStyle: textTheme.bodyLarge,
-      dividerColor: grey300,
+      dividerColor: palette.border,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(kButtonRadius)),
       ),
       dayForegroundColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.disabled)) {
-          return grey300;
+          return palette.faint;
         }
         if (states.contains(WidgetState.selected)) {
-          return white;
+          return palette.onAccent;
         }
-        return ink;
+        return palette.foreground;
       }),
       dayBackgroundColor: WidgetStateProperty.resolveWith((states) {
-        return states.contains(WidgetState.selected) ? ink : Colors.transparent;
+        return states.contains(WidgetState.selected)
+            ? palette.accent
+            : Colors.transparent;
       }),
-      todayForegroundColor: const WidgetStatePropertyAll<Color>(ink),
-      todayBorder: const BorderSide(color: ink, width: 1),
+      todayForegroundColor: WidgetStatePropertyAll<Color>(palette.foreground),
+      todayBorder: BorderSide(color: palette.foreground, width: 1),
       yearForegroundColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.disabled)) {
-          return grey300;
+          return palette.faint;
         }
         if (states.contains(WidgetState.selected)) {
-          return white;
+          return palette.onAccent;
         }
-        return ink;
+        return palette.foreground;
       }),
       yearBackgroundColor: WidgetStateProperty.resolveWith((states) {
-        return states.contains(WidgetState.selected) ? ink : Colors.transparent;
+        return states.contains(WidgetState.selected)
+            ? palette.accent
+            : Colors.transparent;
       }),
-      rangeSelectionBackgroundColor: grey100,
-      rangePickerBackgroundColor: grey100,
-      rangePickerHeaderBackgroundColor: grey100,
+      rangeSelectionBackgroundColor: palette.background,
+      rangePickerBackgroundColor: palette.background,
+      rangePickerHeaderBackgroundColor: palette.background,
     ),
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: ink,
-      contentTextStyle: textTheme.bodyMedium?.copyWith(color: white),
-      actionTextColor: grey300,
+      backgroundColor: palette.foreground,
+      contentTextStyle:
+          textTheme.bodyMedium?.copyWith(color: palette.background),
+      actionTextColor: palette.border,
       behavior: SnackBarBehavior.floating,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(16)),
       ),
       insetPadding: const EdgeInsets.all(kSpaceWithinGroup),
     ),
-    progressIndicatorTheme: const ProgressIndicatorThemeData(color: ink),
+    progressIndicatorTheme: ProgressIndicatorThemeData(color: palette.accent),
     timePickerTheme: TimePickerThemeData(
-      backgroundColor: white,
-      hourMinuteColor: grey100,
-      dialBackgroundColor: grey100,
-      dialHandColor: ink,
-      entryModeIconColor: ink,
+      backgroundColor: palette.surface,
+      hourMinuteColor: palette.background,
+      dialBackgroundColor: palette.background,
+      dialHandColor: palette.accent,
+      entryModeIconColor: palette.foreground,
       helpTextStyle: secondaryTextTheme.bodyMedium,
     ),
   );
