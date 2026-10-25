@@ -2,6 +2,7 @@
 // ignore_for_file: invalid_use_of_visible_for_testing_member
 // Not part of `flutter test` (it lives outside test/); run it with:
 //   flutter test --update-goldens tool/screenshot_test.dart
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -9,7 +10,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:full_stop/logic/date_utils.dart';
 import 'package:full_stop/screens/home_screen.dart';
+import 'package:full_stop/screens/settings_screen.dart';
+import 'package:full_stop/services/calendar_service.dart';
+import 'package:full_stop/services/notification_service.dart';
 import 'package:full_stop/state/period_store.dart';
+import 'package:full_stop/state/settings_store.dart';
 import 'package:full_stop/theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -83,6 +88,45 @@ Future<void> _captureHome(
   await expectLater(find.byType(MaterialApp), matchesGoldenFile(goldenPath));
 }
 
+Future<void> _captureSettings(WidgetTester tester, String goldenPath) async {
+  SharedPreferences.setMockInitialValues({});
+  final periods = await PeriodStore.load();
+  final settings = await SettingsStore.load();
+  final notifications = NotificationService();
+  notifications.permissionGranted.value = true;
+  final calendar = CalendarService(settings: settings);
+
+  tester.view.physicalSize = const Size(1170, 2532);
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+
+  await tester.pumpWidget(
+    MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: buildTheme(),
+      home: const Scaffold(),
+    ),
+  );
+  // `push` returns a future that completes only when the route is popped, so
+  // it must not be awaited here.
+  unawaited(
+    tester.state<NavigatorState>(find.byType(Navigator)).push(
+          MaterialPageRoute<void>(
+            builder: (_) => SettingsScreen(
+              periods: periods,
+              settings: settings,
+              notifications: notifications,
+              calendar: calendar,
+              onNotificationsChanged: () async {},
+            ),
+          ),
+        ),
+  );
+  await tester.pumpAndSettle();
+
+  await expectLater(find.byType(MaterialApp), matchesGoldenFile(goldenPath));
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -102,5 +146,9 @@ void main() {
       _cycles(lastStartDaysAgo: 12, lastIsOpen: false),
       '../screenshots/home-not-started.png',
     );
+  });
+
+  testWidgets('settings', (tester) async {
+    await _captureSettings(tester, '../screenshots/settings.png');
   });
 }

@@ -53,9 +53,14 @@ Delivered at **09:00 local time** on the dates below. Estimated start date = `E`
 | 2 | `dayOf`           | E          | "Start now", "Turn off reminders"         |
 | 3 | `twoDaysLate`     | E + 2 days | "Start now", "Turn off reminders"         |
 | 4 | `sevenDaysLate`   | E + 7 days | none                                      |
+| 5 | `periodFinished`  | S + 3 days | "Period finished", "Turn off reminders"   |
+
+`S` is the start of the period that is currently in progress, so reminder 5
+only exists while the user is on their period.
 
 - "Start now" opens the app on the Confirm Date screen (mode: start).
-- "Turn off reminders" sets all four switches to off (works without opening the app).
+- "Period finished" opens the app on the Confirm Date screen (mode: end).
+- "Turn off reminders" sets all five switches to off (works without opening the app).
 - Tapping the notification body just opens the app on Home.
 - "If they haven't marked it as started yet" is achieved by cancelling and rescheduling ALL notifications every time period data or settings change, and on every app launch/resume. Marking a period as started moves `E` ~a cycle into the future, so the late reminders never fire.
 - Only schedule notifications whose time is still in the future.
@@ -64,6 +69,7 @@ Delivered at **09:00 local time** on the dates below. Estimated start date = `E`
   - 2: "Your period may start today."
   - 3: "Your period may be 2 days late. Has it started?"
   - 4: "Your period may be a week late. Open Full Stop to update it."
+  - 5: "Your period started 3 days ago. Has it finished?"
   - Title for all: "Full Stop".
 - Use inexact scheduling (no exact-alarm permission needed).
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:full_stop/models/reminder_type.dart';
 import 'package:full_stop/screens/settings_screen.dart';
 import 'package:full_stop/services/calendar_service.dart';
 import 'package:full_stop/services/notification_service.dart';
@@ -16,6 +17,11 @@ void main() {
   });
 
   testWidgets('connect explains that Google is not configured', (tester) async {
+    // Tall enough that the whole list is built; the ListView is lazy.
+    tester.view.physicalSize = const Size(1170, 3600);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
     final periods = await PeriodStore.load();
     final settings = await SettingsStore.load();
     await tester.pumpWidget(
@@ -38,5 +44,29 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Google sign-in is not set up yet'), findsOneWidget);
+  });
+
+  testWidgets('shows a switch for every reminder type', (tester) async {
+    tester.view.physicalSize = const Size(1170, 3600);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    final periods = await PeriodStore.load();
+    final settings = await SettingsStore.load();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(),
+        home: SettingsScreen(
+          periods: periods,
+          settings: settings,
+          notifications: NotificationService(),
+          calendar: CalendarService(settings: settings),
+          onNotificationsChanged: () async {},
+        ),
+      ),
+    );
+
+    expect(find.byType(SwitchListTile), findsNWidgets(ReminderType.values.length));
+    expect(find.text('3 days after my period starts'), findsOneWidget);
   });
 }
