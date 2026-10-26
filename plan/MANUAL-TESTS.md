@@ -31,10 +31,10 @@ that is currently in progress.
 | `dayOf` | `E` | "Your period may start today." | "Start now", "Turn off reminders" |
 | `twoDaysLate` | `E + 2` | "Your period may be 2 days late. Has it started?" | "Start now", "Turn off reminders" |
 | `sevenDaysLate` | `E + 7` | "Your period may be a week late. Open Full Stop to update it." | none |
-| `periodFinished` | `S + 3` | "Your period started 3 days ago. Has it finished?" | "Period finished", "Turn off reminders" |
+| `periodFinished` | `S + 5` | "Your period started 5 days ago. Has it finished?" | "Period finished", "Turn off reminders" |
 
 All five use the title "Full Stop". `periodFinished` only exists while a period
-is open: log a period start 3 days ago (do not finish it), then set the clock to
+is open: log a period start 5 days ago (do not finish it), then set the clock to
 that day at 08:59 and wait.
 
 ## Buttons

@@ -4,7 +4,7 @@ enum ReminderType {
   dayOf('notif_dayOf', 'On the expected day'),
   twoDaysLate('notif_twoDaysLate', '2 days late'),
   sevenDaysLate('notif_sevenDaysLate', '7 days late'),
-  periodFinished('notif_periodFinished', '3 days after my period starts');
+  periodFinished('notif_periodFinished', '5 days after my period starts');
 
   const ReminderType(this.prefKey, this.label);
 

@@ -25,7 +25,7 @@ const Map<ReminderType, String> _bodies = {
   ReminderType.sevenDaysLate:
       'Your period may be a week late. Open Full Stop to update it.',
   ReminderType.periodFinished:
-      'Your period started 3 days ago. Has it finished?',
+      'Your period started 5 days ago. Has it finished?',
 };
 
 /// Actions for the reminders that ask whether a period has started.

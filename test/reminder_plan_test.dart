@@ -86,7 +86,7 @@ void main() {
   });
 
   group('on period', () {
-    test('asks whether the period has finished 3 days after it started', () {
+    test('asks whether the period has finished 5 days after it started', () {
       final plan = planReminders(
         prediction: _predictionOn('2026-11-24'),
         openPeriodStart: fromIso('2026-11-08'),
@@ -97,7 +97,7 @@ void main() {
         (r) => r.type == ReminderType.periodFinished,
       );
       expect(finished, hasLength(1));
-      expect(finished.first.when, DateTime(2026, 11, 11, 9));
+      expect(finished.first.when, DateTime(2026, 11, 13, 9));
     });
 
     test('the finished reminder is first when it comes first', () {
@@ -123,7 +123,7 @@ void main() {
       );
     });
 
-    test('skips the finished reminder when day 3 has already passed', () {
+    test('skips the finished reminder when day 5 has already passed', () {
       final plan = planReminders(
         prediction: _predictionOn('2026-11-24'),
         openPeriodStart: fromIso('2026-11-08'),
@@ -145,7 +145,7 @@ void main() {
       );
       expect(
         plan.firstWhere((r) => r.type == ReminderType.periodFinished).when,
-        DateTime(2026, 11, 11, 9),
+        DateTime(2026, 11, 13, 9),
       );
     });
   });

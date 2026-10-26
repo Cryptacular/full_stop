@@ -69,7 +69,7 @@ void main() {
     );
 
     expect(find.byType(SwitchListTile), findsNWidgets(ReminderType.values.length));
-    expect(find.text('3 days after my period starts'), findsOneWidget);
+    expect(find.text('5 days after my period starts'), findsOneWidget);
   });
 }
 

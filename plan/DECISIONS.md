@@ -63,6 +63,7 @@ Pre-made decisions already baked into the plan:
 ## Post-step additions (requested by the human)
 
 - Added a fifth reminder, `ReminderType.periodFinished` ("3 days after my period starts"), which fires at 09:00 three days after the start of the period that is currently open. It is measured from that start date, not from the estimate `E`, so `planReminders` now also takes `openPeriodStart` (null when no period is open). Appended to the enum so the existing notification ids 1-4 do not change; its id is 5.
+- Changed on request: the finished reminder now fires **5 days** after the period starts, not 3. The label, body, `periodFinishedOffsetDays`, the tests and the docs were updated; the notification id (5) and pref key did not change, so no migration is needed.
 - The finished reminder has its own action pair, "Period finished" (opens Confirm Date in end mode) and "Turn off reminders". iOS needs a separate category (`reminders_finished`) because categories carry their actions; Android actions are per notification.
 - "Period finished" and "Start now" are ignored by the app when they do not match the current state (tapping "Period finished" while not on a period, or "Start now" while on one), so a stale notification cannot open a screen it cannot save.
 - `Turn off reminders` now turns off all five switches (the pre-made "all reminder types" decision still holds).

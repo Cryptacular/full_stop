@@ -31,7 +31,7 @@ const Map<ReminderType, int> reminderOffsets = {
 
 /// The "has your period finished?" reminder fires this many days after the
 /// current period started.
-const int periodFinishedOffsetDays = 3;
+const int periodFinishedOffsetDays = 5;
 
 /// Every reminder fires at 09:00 local time.
 const int reminderHour = 9;

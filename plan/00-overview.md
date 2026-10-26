@@ -63,7 +63,7 @@ Everything is stored on the device. Optional one-way sync of dates to a "Full St
     2. On the expected day
     3. 2 days late
     4. 7 days late
-    5. 3 days after my period starts
+    5. 5 days after my period starts
   - Re-check permission status when the app returns to foreground.
 - **Colour palette** section
   - One tappable row per palette in `lib/models/palette.dart`, each showing the
@@ -88,7 +88,7 @@ Delivered at **09:00 local time** on the dates below. Estimated start date = `E`
 | 2 | `dayOf`           | E          | "Start now", "Turn off reminders"         |
 | 3 | `twoDaysLate`     | E + 2 days | "Start now", "Turn off reminders"         |
 | 4 | `sevenDaysLate`   | E + 7 days | none                                      |
-| 5 | `periodFinished`  | S + 3 days | "Period finished", "Turn off reminders"   |
+| 5 | `periodFinished`  | S + 5 days | "Period finished", "Turn off reminders"   |
 
 `S` is the start of the period that is currently in progress, so reminder 5
 only exists while the user is on their period.
@@ -104,7 +104,7 @@ only exists while the user is on their period.
   - 2: "Your period may start today."
   - 3: "Your period may be 2 days late. Has it started?"
   - 4: "Your period may be a week late. Open Full Stop to update it."
-  - 5: "Your period started 3 days ago. Has it finished?"
+  - 5: "Your period started 5 days ago. Has it finished?"
   - Title for all: "Full Stop".
 - Use inexact scheduling (no exact-alarm permission needed).
 
