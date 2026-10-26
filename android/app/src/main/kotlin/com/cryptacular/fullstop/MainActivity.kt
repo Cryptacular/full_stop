@@ -1,4 +1,4 @@
-package com.example.full_stop
+package com.cryptacular.fullstop
 
 import io.flutter.embedding.android.FlutterActivity
 

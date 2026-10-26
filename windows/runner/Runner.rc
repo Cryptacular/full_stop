@@ -93,7 +93,7 @@ BEGIN
             VALUE "FileDescription", "full_stop" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "full_stop" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.example. All rights reserved." "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 Nick Mertens. All rights reserved." "\0"
             VALUE "OriginalFilename", "full_stop.exe" "\0"
             VALUE "ProductName", "full_stop" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
