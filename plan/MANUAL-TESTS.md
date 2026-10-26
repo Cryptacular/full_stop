@@ -13,7 +13,7 @@ clock forward.
 1. Log a period so there is an estimate. For example: start a period 25 days
    ago and finish it 21 days ago. The estimate `E` is then about 4 days from
    today, so `E - 3` is tomorrow.
-2. Go to Settings and allow notifications. All five switches should now be
+2. Go to Settings and allow notifications. All three switches should now be
    usable.
 3. To see a reminder sooner than 09:00 tomorrow, set the device date/time to
    the day before the reminder at 08:59, wait for the minute to tick over, or
@@ -30,7 +30,7 @@ that is currently in progress.
 | `threeDaysBefore` | `E - 3` | "Your period may start in 3 days." | "Start now", "Turn off reminders" |
 | `dayOf` | `E` | "Your period may start today." | "Start now", "Turn off reminders" |
 | `twoDaysLate` | `E + 2` | "Your period may be 2 days late. Has it started?" | "Start now", "Turn off reminders" |
-| `sevenDaysLate` | `E + 7` | "Your period may be a week late. Open Full Stop to update it." | none |
+| `fiveDaysLate` | `E + 5` | "Your period may be 5 days late. Open Full Stop to update it." | none |
 | `periodFinished` | `S + 5` | "Your period started 5 days ago. Has it finished?" | "Period finished", "Turn off reminders" |
 
 All five use the title "Full Stop". `periodFinished` only exists while a period
@@ -47,9 +47,9 @@ that day at 08:59 and wait.
   screen with "When did your period finish?" and today's date. Confirming ends
   the period; the finished reminder is not rescheduled because no period is open
   any more.
-- **"Turn off reminders"** (every type except `sevenDaysLate`), app closed: the
+- **"Turn off reminders"** (every type except `fiveDaysLate`), app closed: the
   notification disappears, the app does NOT open, and the next time Settings is
-  opened all five switches are off. Re-enabling a switch and reopening the app
+  opened all three switches are off. Re-enabling a switch and reopening the app
   reschedules reminders.
 - **"Turn off reminders", app open in the foreground**: same result; the app
   must not open a new screen.

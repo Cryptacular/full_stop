@@ -25,12 +25,12 @@ void main() {
       ReminderType.threeDaysBefore,
       ReminderType.dayOf,
       ReminderType.twoDaysLate,
-      ReminderType.sevenDaysLate,
+      ReminderType.fiveDaysLate,
     ]);
     expect(plan[0].when, DateTime(2026, 11, 11, 9));
     expect(plan[1].when, DateTime(2026, 11, 14, 9));
     expect(plan[2].when, DateTime(2026, 11, 16, 9));
-    expect(plan[3].when, DateTime(2026, 11, 21, 9));
+    expect(plan[3].when, DateTime(2026, 11, 19, 9));
   });
 
   test('skips reminders whose time has passed', () {
@@ -43,7 +43,7 @@ void main() {
     expect(plan.map((r) => r.type).toList(), [
       ReminderType.dayOf,
       ReminderType.twoDaysLate,
-      ReminderType.sevenDaysLate,
+      ReminderType.fiveDaysLate,
     ]);
   });
 
@@ -57,7 +57,7 @@ void main() {
     expect(plan.map((r) => r.type).toList(), [
       ReminderType.threeDaysBefore,
       ReminderType.dayOf,
-      ReminderType.sevenDaysLate,
+      ReminderType.fiveDaysLate,
     ]);
   });
 
@@ -81,7 +81,7 @@ void main() {
     expect(plan.map((r) => r.type).toList(), [
       ReminderType.dayOf,
       ReminderType.twoDaysLate,
-      ReminderType.sevenDaysLate,
+      ReminderType.fiveDaysLate,
     ]);
   });
 

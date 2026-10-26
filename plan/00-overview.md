@@ -58,12 +58,12 @@ Everything is stored on the device. Optional one-way sync of dates to a "Full St
   - Status line: "Notifications are allowed" / "Notifications are off".
   - If off: button "Allow notifications". It requests OS permission; if still not granted afterwards (user previously denied, or OS will not show the dialog again), open the app's OS notification settings.
   - If on: a quiet text button "Manage in system settings" (opens OS notification settings for this app).
-  - Five switches (disabled and greyed while OS permission is off):
-    1. 3 days before expected period
-    2. On the expected day
-    3. 2 days late
-    4. 7 days late
-    5. 5 days after my period starts
+  - Three switches, one per reminder group (disabled and greyed while OS permission is off):
+    1. Expected period reminder
+    2. Period finished reminder
+    3. Late period reminder
+  - Each switch turns every reminder in its group on or off. The reminders
+    themselves are not listed.
   - Re-check permission status when the app returns to foreground.
 - **Colour palette** section
   - One tappable row per palette in `lib/models/palette.dart`, each showing the
@@ -87,7 +87,7 @@ Delivered at **09:00 local time** on the dates below. Estimated start date = `E`
 | 1 | `threeDaysBefore` | E - 3 days | "Start now", "Turn off reminders"         |
 | 2 | `dayOf`           | E          | "Start now", "Turn off reminders"         |
 | 3 | `twoDaysLate`     | E + 2 days | "Start now", "Turn off reminders"         |
-| 4 | `sevenDaysLate`   | E + 7 days | none                                      |
+| 4 | `fiveDaysLate`    | E + 5 days | none                                      |
 | 5 | `periodFinished`  | S + 5 days | "Period finished", "Turn off reminders"   |
 
 `S` is the start of the period that is currently in progress, so reminder 5
@@ -95,7 +95,7 @@ only exists while the user is on their period.
 
 - "Start now" opens the app on the Confirm Date screen (mode: start).
 - "Period finished" opens the app on the Confirm Date screen (mode: end).
-- "Turn off reminders" sets all five switches to off (works without opening the app).
+- "Turn off reminders" turns every reminder off (works without opening the app).
 - Tapping the notification body just opens the app on Home.
 - "If they haven't marked it as started yet" is achieved by cancelling and rescheduling ALL notifications every time period data or settings change, and on every app launch/resume. Marking a period as started moves `E` ~a cycle into the future, so the late reminders never fire.
 - Only schedule notifications whose time is still in the future.
@@ -103,7 +103,7 @@ only exists while the user is on their period.
   - 1: "Your period may start in 3 days."
   - 2: "Your period may start today."
   - 3: "Your period may be 2 days late. Has it started?"
-  - 4: "Your period may be a week late. Open Full Stop to update it."
+  - 4: "Your period may be 5 days late. Open Full Stop to update it."
   - 5: "Your period started 5 days ago. Has it finished?"
   - Title for all: "Full Stop".
 - Use inexact scheduling (no exact-alarm permission needed).
@@ -134,7 +134,7 @@ class PeriodRecord { final DateTime start; final DateTime? end; }  // dates are 
 ```
 - Stored in `shared_preferences` under key `periods_v1` as a JSON string: `[{"start":"2026-09-01","end":"2026-09-05"}, ...]`, sorted by start ascending.
 - The user is **on their period** iff the last record has `end == null`.
-- Other keys: `notif_threeDaysBefore`, `notif_dayOf`, `notif_twoDaysLate`, `notif_sevenDaysLate` (bool, default true), `gcal_connected` (bool), `gcal_calendar_id` (string), `gcal_email` (string), `gcal_last_sync_ok` (bool).
+- Other keys: `notif_threeDaysBefore`, `notif_dayOf`, `notif_twoDaysLate`, `notif_fiveDaysLate` (bool, default true), `gcal_connected` (bool), `gcal_calendar_id` (string), `gcal_email` (string), `gcal_last_sync_ok` (bool).
 
 ## Google Calendar (spec)
 

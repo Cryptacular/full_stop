@@ -18,7 +18,7 @@ const List<ReminderType> predictionReminderTypes = [
   ReminderType.threeDaysBefore,
   ReminderType.dayOf,
   ReminderType.twoDaysLate,
-  ReminderType.sevenDaysLate,
+  ReminderType.fiveDaysLate,
 ];
 
 /// Days from the estimated start date for each prediction-based reminder.
@@ -26,7 +26,7 @@ const Map<ReminderType, int> reminderOffsets = {
   ReminderType.threeDaysBefore: -3,
   ReminderType.dayOf: 0,
   ReminderType.twoDaysLate: 2,
-  ReminderType.sevenDaysLate: 7,
+  ReminderType.fiveDaysLate: 5,
 };
 
 /// The "has your period finished?" reminder fires this many days after the

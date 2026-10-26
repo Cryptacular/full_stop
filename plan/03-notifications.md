@@ -23,7 +23,7 @@ Goal: the four scheduled reminders with action buttons, permission handling in S
      required DateTime now,
    });
    ```
-   Rules: offsets are -3, 0, +2, +7 days from `prediction.nextStart`, time is 09:00 local, skip disabled types, skip anything not strictly after `now`, return empty list if prediction is null. Tests in `test/reminder_plan_test.dart`: all four planned when far in the future; past ones skipped; disabled ones skipped; null prediction -> empty; `now` exactly at 09:00 on the day -> that one is skipped.
+   Rules: offsets are -3, 0, +2, +5 days from `prediction.nextStart`, time is 09:00 local, skip disabled types, skip anything not strictly after `now`, return empty list if prediction is null. Tests in `test/reminder_plan_test.dart`: all four planned when far in the future; past ones skipped; disabled ones skipped; null prediction -> empty; `now` exactly at 09:00 on the day -> that one is skipped.
 3. **`lib/services/notification_service.dart`**:
    ```dart
    class NotificationService {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:full_stop/models/reminder_group.dart';
 import 'package:full_stop/models/reminder_type.dart';
 import 'package:full_stop/screens/settings_screen.dart';
 import 'package:full_stop/services/calendar_service.dart';
@@ -48,7 +49,7 @@ void main() {
     expect(find.text('Google sign-in is not set up yet'), findsOneWidget);
   });
 
-  testWidgets('shows a switch for every reminder type', (tester) async {
+  testWidgets('shows one switch for every reminder group', (tester) async {
     tester.view.physicalSize = const Size(1170, 3600);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -68,8 +69,44 @@ void main() {
       ),
     );
 
-    expect(find.byType(SwitchListTile), findsNWidgets(ReminderType.values.length));
-    expect(find.text('5 days after my period starts'), findsOneWidget);
+    expect(
+      find.byType(SwitchListTile),
+      findsNWidgets(ReminderGroup.values.length),
+    );
+    for (final group in ReminderGroup.values) {
+      expect(find.text(group.label), findsOneWidget);
+    }
+    expect(find.text('5 days after my period starts'), findsNothing);
+  });
+
+  testWidgets('one switch turns a whole group on and off', (tester) async {
+    tester.view.physicalSize = const Size(1170, 3600);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    final periods = await PeriodStore.load();
+    final settings = await SettingsStore.load();
+    final notifications = NotificationService()
+      ..permissionGranted.value = true;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(monoPalette),
+        home: SettingsScreen(
+          periods: periods,
+          settings: settings,
+          notifications: notifications,
+          calendar: CalendarService(settings: settings),
+          onNotificationsChanged: () async {},
+        ),
+      ),
+    );
+
+    await tester.tap(find.text(ReminderGroup.latePeriod.label));
+    await tester.pumpAndSettle();
+
+    expect(settings.isEnabled(ReminderType.twoDaysLate), isFalse);
+    expect(settings.isEnabled(ReminderType.fiveDaysLate), isFalse);
+    expect(settings.isEnabled(ReminderType.dayOf), isTrue);
   });
 }
 

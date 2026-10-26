@@ -66,7 +66,7 @@ Pre-made decisions already baked into the plan:
 - Changed on request: the finished reminder now fires **5 days** after the period starts, not 3. The label, body, `periodFinishedOffsetDays`, the tests and the docs were updated; the notification id (5) and pref key did not change, so no migration is needed.
 - The finished reminder has its own action pair, "Period finished" (opens Confirm Date in end mode) and "Turn off reminders". iOS needs a separate category (`reminders_finished`) because categories carry their actions; Android actions are per notification.
 - "Period finished" and "Start now" are ignored by the app when they do not match the current state (tapping "Period finished" while not on a period, or "Start now" while on one), so a stale notification cannot open a screen it cannot save.
-- `Turn off reminders` now turns off all five switches (the pre-made "all reminder types" decision still holds).
+- `Turn off reminders` now turns off every reminder type (the pre-made "all reminder types" decision still holds).
 
 ## Colour palettes (requested by the human, overrides the old greyscale rule)
 
@@ -90,6 +90,12 @@ Pre-made decisions already baked into the plan:
 - No delete. A wrongly logged period is corrected by moving its dates. Add one if the human asks for it.
 - `updatePeriod` returns early when the dates are unchanged, so opening a period's editor and pressing Save does not reschedule reminders or sync the calendar.
 - Saving goes through `PeriodStore.notifyListeners`, so the existing coordinator in `app.dart` reschedules reminders and syncs the calendar without any new wiring.
+
+## Reminder groups (requested by the human)
+
+- The last late reminder moved from 7 to 5 days after the estimate, so `sevenDaysLate`/`notif_sevenDaysLate` became `fiveDaysLate`/`notif_fiveDaysLate`; a previously stored `notif_sevenDaysLate` value is ignored and the new key defaults to on.
+- Settings shows one switch per `ReminderGroup` (`lib/models/reminder_group.dart`) instead of one per reminder; a group counts as on only when all of its reminders are on, and toggling it writes every member's pref key.
+- Reminder labels were removed from `ReminderType`, since the settings screen now shows only the three group names.
 
 
 

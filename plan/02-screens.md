@@ -9,7 +9,7 @@ Read the **Design (spec)** section of `00-overview.md` again before starting. Us
 1. **`lib/state/settings_store.dart`**: `ChangeNotifier`, loaded from `SharedPreferences` with `static Future<SettingsStore> load()`.
    - `bool isEnabled(ReminderType t)`, `Future<void> setEnabled(ReminderType t, bool v)`, `Future<void> disableAll()`.
    - Google flags: `gcalConnected`, `gcalCalendarId`, `gcalEmail`, `gcalLastSyncOk` with a `Future<void> setGcal({...})` and `Future<void> clearGcal()`.
-   - Create `lib/models/reminder_type.dart`: `enum ReminderType { threeDaysBefore, dayOf, twoDaysLate, sevenDaysLate }` with `String get prefKey` (`notif_<name>`) and `String get label` (the settings labels in `00-overview.md`).
+   - Create `lib/models/reminder_type.dart`: `enum ReminderType { threeDaysBefore, dayOf, twoDaysLate, fiveDaysLate, periodFinished }` with `String get prefKey` (`notif_<name>`). The settings screen groups them through `lib/models/reminder_group.dart`.
 2. **Home screen** (`lib/screens/home_screen.dart`), per the spec:
    - Listens to `PeriodStore` with `ListenableBuilder`.
    - Layout: `SafeArea`, 32 padding, a top row with the settings icon button aligned right, then an expanded centred column (big number, label under it, estimate text and caption), then the bottom primary `BigButton`.
@@ -39,4 +39,4 @@ Read the **Design (spec)** section of `00-overview.md` again before starting. Us
 - [x] You can start a period (today and a past date), see the number change, finish it, and the estimate text updates (verify by reading the widget tests; run on a device/emulator only if one is available)
 - [x] Data survives an app restart (store tests cover this)
 - [x] `grep -rn "Colors\." lib/` shows only `Colors.transparent` (and greys if any); no other colour usages
-- [x] Settings screen compiles with all four switches and both Google states
+- [x] Settings screen compiles with all three reminder switches and both Google states

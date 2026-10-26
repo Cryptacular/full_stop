@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../config.dart';
 import '../models/palette.dart';
-import '../models/reminder_type.dart';
+import '../models/reminder_group.dart';
 import '../services/calendar_service.dart';
 import '../services/notification_service.dart';
 import '../state/period_store.dart';
@@ -143,14 +143,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           onPressed: _allowNotifications,
                         ),
                       const SizedBox(height: kSpaceWithinGroup),
-                      for (final type in ReminderType.values)
+                      for (final group in ReminderGroup.values)
                         SwitchListTile(
                           contentPadding: EdgeInsets.zero,
-                          title: Text(type.label, style: textTheme.bodyLarge),
-                          value: widget.settings.isEnabled(type),
+                          title: Text(group.label, style: textTheme.bodyLarge),
+                          value: widget.settings.isGroupEnabled(group),
                           onChanged: allowed
                               ? (value) =>
-                                  widget.settings.setEnabled(type, value)
+                                  widget.settings.setGroupEnabled(
+                                    group,
+                                    value,
+                                  )
                               : null,
                         ),
                     ],

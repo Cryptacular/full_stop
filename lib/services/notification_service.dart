@@ -22,8 +22,8 @@ const Map<ReminderType, String> _bodies = {
   ReminderType.threeDaysBefore: 'Your period may start in 3 days.',
   ReminderType.dayOf: 'Your period may start today.',
   ReminderType.twoDaysLate: 'Your period may be 2 days late. Has it started?',
-  ReminderType.sevenDaysLate:
-      'Your period may be a week late. Open Full Stop to update it.',
+  ReminderType.fiveDaysLate:
+      'Your period may be 5 days late. Open Full Stop to update it.',
   ReminderType.periodFinished:
       'Your period started 5 days ago. Has it finished?',
 };
@@ -231,7 +231,7 @@ class NotificationService {
     final String? categoryId;
     final List<AndroidNotificationAction>? actions;
     switch (type) {
-      case ReminderType.sevenDaysLate:
+      case ReminderType.fiveDaysLate:
         categoryId = null;
         actions = null;
       case ReminderType.periodFinished:

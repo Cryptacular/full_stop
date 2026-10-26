@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/palette.dart';
+import '../models/reminder_group.dart';
 import '../models/reminder_type.dart';
 
 /// Owns the notification switches, the colour palette and the Google Calendar
@@ -25,14 +26,19 @@ class SettingsStore extends ChangeNotifier {
   /// Reminders default to on.
   bool isEnabled(ReminderType type) => _prefs.getBool(type.prefKey) ?? true;
 
+  /// A group is on only when every reminder in it is on.
+  bool isGroupEnabled(ReminderGroup group) => group.types.every(isEnabled);
+
   /// Re-reads preferences written by the notification background isolate.
   Future<void> reload() async {
     await _prefs.reload();
     notifyListeners();
   }
 
-  Future<void> setEnabled(ReminderType type, bool value) async {
-    await _prefs.setBool(type.prefKey, value);
+  Future<void> setGroupEnabled(ReminderGroup group, bool value) async {
+    for (final type in group.types) {
+      await _prefs.setBool(type.prefKey, value);
+    }
     notifyListeners();
   }
 
