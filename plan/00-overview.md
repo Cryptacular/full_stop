@@ -120,6 +120,7 @@ const int defaultPeriodLengthDays = 5;   // typical bleeding duration ~4-6 days.
 const int minPlausibleCycleDays = 15;
 const int maxPlausibleCycleDays = 60;
 const int maxCyclesToAverage = 6;
+const int staleCycleFactor = 3;
 ```
 
 Rules:
@@ -128,6 +129,9 @@ Rules:
 3. If at least 1 interval remains: `cycleLengthDays = round(mean(intervals))`, `cyclesUsed = intervals.length`.
    Otherwise: `cycleLengthDays = 29`, `cyclesUsed = 0`.
 4. `nextStart = lastStart + cycleLengthDays`. If there are no records, there is no prediction (return null).
+   There is also no prediction when more than `3 * cycleLengthDays` have passed
+   since `lastStart` (the user has probably stopped logging), so Home, reminders
+   and calendar estimates all fall back to the "no data" behaviour.
 5. `averagePeriodDays`: mean of `(end - start + 1)` for finished periods whose length is 1..14 days, rounded; otherwise 5.
 6. `estimatedEndDate(start, records) = start + averagePeriodDays(records) - 1`: the assumed last day of a period with no recorded end. It feeds Home's "Estimated finish" line and an open period's calendar event.
 

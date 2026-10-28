@@ -10,3 +10,7 @@ const int maxPlausibleCycleDays = 60;
 
 /// Only the most recent cycles are averaged.
 const int maxCyclesToAverage = 6;
+
+/// The next period is no longer predicted once the latest one started more
+/// than this many cycles ago: the user has probably stopped logging periods.
+const int staleCycleFactor = 3;

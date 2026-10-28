@@ -9,12 +9,16 @@ PeriodRecord _record(String start, [String? end]) =>
 
 void main() {
   group('predictNext', () {
+    // Most tests look at the dates only, so they ask from shortly after the
+    // latest start, where the data still counts as current.
     test('returns null with no records', () {
-      expect(predictNext(const []), isNull);
+      expect(predictNext(const [], DateTime(2026, 9, 1)), isNull);
     });
 
     test('uses the default cycle with a single record', () {
-      final prediction = predictNext([_record('2026-09-01', '2026-09-05')]);
+      final prediction = predictNext([
+        _record('2026-09-01', '2026-09-05'),
+      ], DateTime(2026, 9, 10));
       expect(prediction, isNotNull);
       expect(prediction!.cycleLengthDays, defaultCycleLengthDays);
       expect(prediction.cyclesUsed, 0);
@@ -26,7 +30,7 @@ void main() {
         _record('2026-07-01', '2026-07-05'),
         _record('2026-07-29', '2026-08-02'),
         _record('2026-08-26', '2026-08-30'),
-      ]);
+      ], DateTime(2026, 9, 1));
       expect(prediction!.cycleLengthDays, 28);
       expect(prediction.cyclesUsed, 2);
       expect(prediction.nextStart, DateTime(2026, 9, 23));
@@ -37,7 +41,7 @@ void main() {
         _record('2026-01-01', '2026-01-05'),
         _record('2026-01-29', '2026-02-02'),
         _record('2026-04-29', '2026-05-03'),
-      ]);
+      ], DateTime(2026, 5, 5));
       expect(prediction!.cycleLengthDays, 28);
       expect(prediction.cyclesUsed, 1);
       expect(prediction.nextStart, DateTime(2026, 5, 27));
@@ -51,7 +55,7 @@ void main() {
       }
       // The oldest interval is 20 days; it must not affect the mean.
       starts[0] = _record('2026-01-11', '2026-01-15');
-      final prediction = predictNext(starts);
+      final prediction = predictNext(starts, addDays(starts.last.start, 5));
       expect(prediction!.cyclesUsed, maxCyclesToAverage);
       expect(prediction.cycleLengthDays, 30);
     });
@@ -60,8 +64,17 @@ void main() {
       final prediction = predictNext([
         _record('2026-08-26', '2026-08-30'),
         _record('2026-07-29', '2026-08-02'),
-      ]);
+      ], DateTime(2026, 9, 1));
       expect(prediction!.nextStart, DateTime(2026, 9, 23));
+    });
+
+    test('stops predicting after three cycles without a new record', () {
+      final records = [_record('2026-01-01', '2026-01-05')];
+      final start = DateTime(2026, 1, 1);
+      final limit = addDays(start, staleCycleFactor * defaultCycleLengthDays);
+
+      expect(predictNext(records, limit), isNotNull);
+      expect(predictNext(records, addDays(limit, 1)), isNull);
     });
   });
 

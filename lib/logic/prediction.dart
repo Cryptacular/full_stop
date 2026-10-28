@@ -21,8 +21,10 @@ class Prediction {
       'Prediction(nextStart: ${toIso(nextStart)}, cycle: $cycleLengthDays, cyclesUsed: $cyclesUsed)';
 }
 
-/// Returns null when no period has been recorded.
-Prediction? predictNext(List<PeriodRecord> records) {
+/// Returns null when no period has been recorded, or when the latest one
+/// started so long ago (more than [staleCycleFactor] cycles) that its cycle no
+/// longer says anything about the user's next period.
+Prediction? predictNext(List<PeriodRecord> records, DateTime referenceDay) {
   final starts = records.map((r) => dateOnly(r.start)).toList()..sort();
   if (starts.isEmpty) return null;
 
@@ -44,6 +46,11 @@ Prediction? predictNext(List<PeriodRecord> records) {
   } else {
     final total = recent.fold<int>(0, (sum, value) => sum + value);
     cycleLengthDays = (total / recent.length).round();
+  }
+
+  if (daysBetween(starts.last, referenceDay) >
+      staleCycleFactor * cycleLengthDays) {
+    return null;
   }
 
   return Prediction(

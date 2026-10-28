@@ -156,3 +156,10 @@ Pre-made decisions already baked into the plan:
 ## Non-breaking date (requested by the human)
 
 - The bracketed date in the estimate line uses non-breaking spaces (`formatShortNoBreak`), so it moves to the next line as a whole instead of splitting as "…(Fri" / "6 Nov)". `formatShort` itself is unchanged, so existing dates keep normal spaces.
+
+## Stop predicting stale data (requested by the human)
+
+- `predictNext` now takes a `referenceDay` and returns null once more than `staleCycleFactor` (3) average cycles have passed since the latest start. The count is measured from the latest **start**, the same anchor the cycle average uses.
+- The threshold uses the average cycle length, not the average bleeding length: 3 × the 5-day period would drop the estimate on day 16 of every normal cycle, while 3 × the 29-day cycle keeps it until roughly three missed periods.
+- The rule lives in `predictNext`, so reminders and calendar estimates stop too. That changes nothing visible there: their planned dates were already in the past and got filtered out.
+- Home shows its existing no-estimate line ("Log your first period to see an estimate") in this state, with no extra explanation.

@@ -52,7 +52,7 @@ List<CalendarEventSpec> buildCalendarEvents(
     );
   }
 
-  final prediction = predictNext(records);
+  final prediction = predictNext(records, referenceDay);
   if (prediction != null) {
     final length = averagePeriodDays(records);
     for (var i = 0; i < estimatedCycles; i++) {

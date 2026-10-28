@@ -69,6 +69,18 @@ void main() {
     expect(find.text('Expected 11 days ago'), findsOneWidget);
   });
 
+  testWidgets('a period from long ago leaves no estimate', (tester) async {
+    final periods = await PeriodStore.load();
+    final start = addDays(today(), -100);
+    await periods.startPeriod(start);
+    await periods.endPeriod(addDays(start, 4));
+    await pumpHome(tester, periods);
+
+    expect(find.text('Log your first period to see an estimate'), findsOneWidget);
+    expect(find.textContaining('Next period expected'), findsNothing);
+    expect(find.textContaining('Based on a typical'), findsNothing);
+  });
+
   testWidgets('home fits at text scale 1.5', (tester) async {
     final periods = await PeriodStore.load();
     await periods.startPeriod(addDays(today(), -3));

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import 'logic/date_utils.dart';
 import 'logic/prediction.dart';
 import 'logic/reminder_plan.dart';
 import 'screens/confirm_date_screen.dart';
@@ -72,7 +73,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     final granted = await widget.notifications.refreshPermission();
     if (granted) {
       final plan = planReminders(
-        prediction: predictNext(widget.periods.records),
+        prediction: predictNext(widget.periods.records, today()),
         isEnabled: widget.settings.isEnabled,
         now: DateTime.now(),
       );

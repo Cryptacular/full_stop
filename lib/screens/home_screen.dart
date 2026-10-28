@@ -29,7 +29,7 @@ class HomeScreen extends StatelessWidget {
       builder: (context, _) {
         final referenceDay = today();
         final days = periods.daysSinceLastStart(referenceDay);
-        final prediction = predictNext(periods.records);
+        final prediction = predictNext(periods.records, referenceDay);
         final onPeriod = periods.isOnPeriod;
 
         final dayNumber = days == null ? null : days + 1;
