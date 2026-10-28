@@ -32,6 +32,11 @@ class HomeScreen extends StatelessWidget {
         final prediction = predictNext(periods.records);
         final onPeriod = periods.isOnPeriod;
 
+        final dayNumber = days == null ? null : days + 1;
+        // While no period is in progress there is no current-period section to
+        // show, only the estimate of the next one.
+        final showCurrentPeriod = days == null || onPeriod;
+
         return Scaffold(
           body: SafeArea(
             child: Padding(
@@ -61,31 +66,35 @@ class HomeScreen extends StatelessWidget {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Semantics(
-                              label: _countLabel(days, onPeriod),
-                              excludeSemantics: true,
-                              child: Text(
-                                days == null ? '–' : '$days',
-                                style: textTheme.displayLarge,
-                                textAlign: TextAlign.center,
+                            if (showCurrentPeriod) ...[
+                              Semantics(
+                                label: _dayLabel(dayNumber),
+                                excludeSemantics: true,
+                                child: Text(
+                                  dayNumber == null ? '–' : 'Day $dayNumber',
+                                  style: textTheme.displayLarge,
+                                  textAlign: TextAlign.center,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: kSpaceWithinGroup),
-                            Text(
-                              _countLabel(days, onPeriod),
-                              style: textTheme.bodyLarge,
-                              textAlign: TextAlign.center,
-                            ),
-                            if (onPeriod) ...[
                               const SizedBox(height: kSpaceWithinGroup),
                               Text(
-                                _finishLine(periods.last!.start,
-                                    periods.records, referenceDay),
+                                dayNumber == null
+                                    ? _dayLabel(dayNumber)
+                                    : 'of your period',
                                 style: textTheme.bodyLarge,
                                 textAlign: TextAlign.center,
                               ),
+                              if (onPeriod) ...[
+                                const SizedBox(height: kSpaceWithinGroup),
+                                Text(
+                                  _finishLine(periods.last!.start,
+                                      periods.records, referenceDay),
+                                  style: textTheme.bodySmall,
+                                  textAlign: TextAlign.center,
+                                ),
+                              ],
+                              const SizedBox(height: kSpaceBetweenSections),
                             ],
-                            const SizedBox(height: kSpaceBetweenGroups),
                             Text(
                               _estimateLine(prediction, referenceDay),
                               style: textTheme.bodyLarge,
@@ -142,14 +151,9 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  String _countLabel(int? days, bool onPeriod) {
-    if (days == null) return 'No periods logged yet';
-    if (days == 0) return 'Your period started today';
-    final unit = dayCountLabel(days);
-    return onPeriod
-        ? '$unit since your period started'
-        : '$unit since your last period started';
-  }
+  String _dayLabel(int? dayNumber) => dayNumber == null
+      ? 'No periods logged yet'
+      : 'Day $dayNumber of your period';
 
   String _finishLine(
     DateTime start,
@@ -169,7 +173,9 @@ class HomeScreen extends StatelessWidget {
     final difference = daysBetween(prediction.nextStart, referenceDay);
     if (difference > 0) return 'Expected ${dayCountLabel(difference)} ago';
     if (difference == 0) return 'Expected today';
-    return 'Next period expected around ${formatShort(prediction.nextStart)}';
+    final remaining = dayCountLabel(-difference);
+    return 'Next period expected in $remaining '
+        '(${formatShortNoBreak(prediction.nextStart)})';
   }
 
   String _estimateCaption(Prediction prediction) {

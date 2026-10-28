@@ -132,3 +132,27 @@ Pre-made decisions already baked into the plan:
 
 
 
+
+## Home section spacing (requested by the human)
+
+- Home's current-period block and next-period block are separated by 48 (`kSpaceBetweenSections`) instead of the usual 24, so the two sections read as clearly separate. Everything else still uses 24 between groups and 16 within groups.
+
+## Home day counter (requested by the human)
+
+- Home's big number is now "Day n", counting from 1 on the day the latest period started (`daysSinceLastStart + 1`), with "of your period" underneath. The wording no longer changes between an open period and a finished one, and "Your period started today" is gone: the start day reads "Day 1 / of your period".
+- `displayLarge` dropped from 120 to 80 so "Day 28" still fits a phone screen at the usual 32 screen padding; a widget test pins that width to a 390-wide screen.
+- The estimated finish line now uses `bodySmall` (the estimate caption style) instead of `bodyLarge`, so it reads as secondary detail.
+
+## Finished period hides the day counter (requested by the human)
+
+- Home's current-period block (big day number, "of your period", estimated finish line) is now shown only while a period is in progress. When the latest period is finished, only the estimate section is shown, centred, with no leftover gap.
+- The "no periods logged yet" empty state keeps its "–" / "No periods logged yet" block, because nothing has finished and that line is the only guidance the screen would otherwise lose.
+
+## Estimate line counts down (requested by the human)
+
+- Home's estimate line is now "Next period expected in 4 days (Fri 14 Nov)" instead of "Next period expected around Fri 14 Nov". The count uses `dayCountLabel`, so one day left reads "in 1 day", and the date stays in brackets.
+- A late estimate keeps its old wording ("Expected 3 days ago") and an estimate landing today keeps "Expected today": a countdown cannot be negative, and "in 0 days" reads badly.
+
+## Non-breaking date (requested by the human)
+
+- The bracketed date in the estimate line uses non-breaking spaces (`formatShortNoBreak`), so it moves to the next line as a whole instead of splitting as "…(Fri" / "6 Nov)". `formatShort` itself is unchanged, so existing dates keep normal spaces.

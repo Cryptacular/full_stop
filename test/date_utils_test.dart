@@ -76,6 +76,12 @@ void main() {
       expect(formatShort(DateTime(2026, 11, 14)), 'Sat 14 Nov');
     });
 
+    test('formatShortNoBreak only uses non-breaking spaces', () {
+      final result = formatShortNoBreak(DateTime(2026, 11, 14));
+      expect(result, 'Sat\u00A014\u00A0Nov');
+      expect(result.contains(' '), isFalse);
+    });
+
     test('formatLong', () {
       expect(formatLong(DateTime(2026, 11, 14)), 'Saturday 14 November 2026');
     });

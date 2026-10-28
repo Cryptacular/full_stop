@@ -61,6 +61,10 @@ DateTime fromIso(String s) {
 String formatShort(DateTime d) =>
     '${_weekdayShort[d.weekday - 1]} ${d.day} ${_monthShort[d.month - 1]}';
 
+/// [formatShort] with non-breaking spaces, so a date never splits across lines.
+String formatShortNoBreak(DateTime d) =>
+    formatShort(d).replaceAll(' ', '\u00A0');
+
 /// e.g. `14 Nov 2026`.
 String formatMedium(DateTime d) =>
     '${d.day} ${_monthShort[d.month - 1]} ${d.year}';

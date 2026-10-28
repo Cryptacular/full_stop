@@ -7,6 +7,7 @@ const String kFontFamily = 'DMSans';
 
 const double kScreenPadding = 32;
 const double kSpaceBetweenGroups = 24;
+const double kSpaceBetweenSections = 48;
 const double kSpaceWithinGroup = 16;
 const double kButtonHeight = 64;
 const double kButtonRadius = 24;
@@ -37,7 +38,7 @@ ThemeData buildTheme(Palette palette) {
   );
 
   final textTheme = const TextTheme(
-    displayLarge: TextStyle(fontSize: 120, fontWeight: FontWeight.w300, height: 1),
+    displayLarge: TextStyle(fontSize: 80, fontWeight: FontWeight.w300, height: 1),
     displaySmall: TextStyle(fontSize: 36, fontWeight: FontWeight.w400),
     headlineMedium: TextStyle(fontSize: 28, fontWeight: FontWeight.w500),
     titleMedium: TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
