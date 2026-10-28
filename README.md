@@ -35,6 +35,9 @@ shows "Google sign-in is not set up yet".
 
 - History lists every logged period, newest first, and lets you correct its
   dates, delete it (after a confirmation), or log a period you missed.
+- Android releases: bump `version:` in `pubspec.yaml` (including the `+build`
+  number) and push to `main`; the GitHub workflow builds and uploads a signed
+  bundle to the Play internal testing track. Setup is in `plan/HUMAN-TODO.md`.
 - Six colour palettes, picked in Settings and stored on the device; the choice
   survives a restart. The default is Greyscale. Palettes live in
   `lib/models/palette.dart`.

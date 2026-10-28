@@ -119,6 +119,15 @@ Pre-made decisions already baked into the plan:
 - The stored `notif_periodFinished` value is left alone and is now ignored; no migration is needed.
 - Home's "Period finished" button and the Confirm Date end mode are unchanged. Only the reminder went away.
 
+## Release automation (requested by the human)
+
+- `.github/workflows/release-android.yml` runs on pushes to `main` that touch `pubspec.yaml`, compares the `version:` line with the previous commit, and only releases when that line changed. A manual `workflow_dispatch` run always releases.
+- The version must include a `+build` number: Flutter uses it as the Android `versionCode`, and Play rejects a version code that was already used. The workflow fails early with a clear message when it is missing.
+- Signing reuses the existing `android/key.properties` support in `android/app/build.gradle.kts`. The workflow writes `android/key.properties` and `android/app/upload-keystore.jks` from repository secrets at run time and deletes them afterwards; neither is committed.
+- Upload uses `r0adkll/upload-google-play@v1` with `tracks: internal` and `status: completed`, so each release lands on the internal testing track. The Play API cannot create a new app, so the first upload stays manual; setup is in `plan/HUMAN-TODO.md`.
+- `flutter analyze` and `flutter test` run before the build, so a broken change cannot reach Play. A `concurrency` group serialises releases so two runs never race for the same Play edit.
+- The workflow also keeps the `.aab` as a workflow artifact, so a failed upload can be retried without rebuilding.
+
 
 
 
