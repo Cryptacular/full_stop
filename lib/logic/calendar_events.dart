@@ -33,12 +33,21 @@ List<CalendarEventSpec> buildCalendarEvents(
 
   for (final record in records) {
     final start = dateOnly(record.start);
-    final end = record.end == null ? referenceDay : dateOnly(record.end!);
+    final recordedEnd = record.end;
+    // A finished period uses its recorded end. An open one gets the average
+    // length as a stand-in, but never ends before today, because the user is
+    // still on it.
+    var lastDay = recordedEnd == null
+        ? estimatedEndDate(start, records)
+        : dateOnly(recordedEnd);
+    if (recordedEnd == null && lastDay.isBefore(referenceDay)) {
+      lastDay = referenceDay;
+    }
     events.add(
       CalendarEventSpec(
         title: recordedTitle,
         firstDay: start,
-        lastDay: end.isBefore(start) ? start : end,
+        lastDay: lastDay.isBefore(start) ? start : lastDay,
       ),
     );
   }

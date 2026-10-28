@@ -48,7 +48,7 @@ Pre-made decisions already baked into the plan:
 - Tokens: `connect()` uses `authorizeScopes` (may show UI); each sync uses `authorizationClient.authorizationForScopes` (silent) so no token is ever stored. If the silent call returns null, the sync fails and sets `gcal_last_sync_ok = false`.
 - Disconnect deletes the calendar, calls `GoogleSignIn.instance.signOut()` and clears the `gcal_*` keys; it does not revoke the OAuth grant.
 - `sync()` lists all event ids first (paging), then deletes them, so pagination cannot skip events.
-- Calendar events: an open record ends today; estimated events whose first day is before today are skipped; estimated events are 3 cycles long at `averagePeriodDays` each.
+- Calendar events: an open record ends today; estimated events whose first day is before today are skipped; estimated events are 3 cycles long at `averagePeriodDays` each. (Superseded: an open record now uses its estimated finish, see "Estimated finish" below.)
 - `CalendarService` creates its `http.Client` lazily so widget tests that never connect do not open one.
 - Privacy audit (step 4): `package:http` only in `lib/services/calendar_service.dart`; `Uri.parse` / `googleapis.com` only in that file; every `debugPrint` logs only an error object or status code, never a period date.
 
@@ -96,6 +96,13 @@ Pre-made decisions already baked into the plan:
 - The last late reminder moved from 7 to 5 days after the estimate, so `sevenDaysLate`/`notif_sevenDaysLate` became `fiveDaysLate`/`notif_fiveDaysLate`; a previously stored `notif_sevenDaysLate` value is ignored and the new key defaults to on.
 - Settings shows one switch per `ReminderGroup` (`lib/models/reminder_group.dart`) instead of one per reminder; a group counts as on only when all of its reminders are on, and toggling it writes every member's pref key.
 - Reminder labels were removed from `ReminderType`, since the settings screen now shows only the three group names.
+
+## Estimated finish (requested by the human)
+
+- A period with no recorded end is assumed to last `averagePeriodDays` (5 until enough finished periods are logged). `estimatedEndDate(start, records)` in `lib/logic/prediction.dart` is the single helper for that number.
+- Home shows one extra line while a period is in progress: "Estimated finish Fri 14 Nov", "Estimated finish today", or "Estimated finish was Fri 14 Nov" once the estimate has passed. Finished periods show no such line.
+- The calendar event for an open period now covers start through its estimated finish instead of start through today. It is still never shorter than the days already elapsed: when a period runs longer than the average, the event ends today.
+- Finished periods keep their recorded end in the calendar; the clamp to today only applies to an open period.
 
 
 

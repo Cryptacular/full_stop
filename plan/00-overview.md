@@ -19,6 +19,11 @@ Everything is stored on the device. Optional one-way sync of dates to a "Full St
   - If the estimate date is in the past: "Expected 3 days ago".
   - Small caption under it: either "Based on your last 4 cycles" or "Based on a typical 29-day cycle".
   - If no period has ever been logged: "Log your first period to see an estimate".
+- While a period is in progress, a line under the count gives its estimated
+  finish date: "Estimated finish Fri 14 Nov". The default is the average period
+  length (5 days until enough periods are logged).
+  - If that day is today: "Estimated finish today".
+  - If it has already passed: "Estimated finish was Fri 14 Nov".
 - A settings button (icon button, top right, tooltip "Settings").
 - A History icon button (top right, just left of the settings button, tooltip
   "History") opens the History screen.
@@ -126,6 +131,7 @@ Rules:
    Otherwise: `cycleLengthDays = 29`, `cyclesUsed = 0`.
 4. `nextStart = lastStart + cycleLengthDays`. If there are no records, there is no prediction (return null).
 5. `averagePeriodDays`: mean of `(end - start + 1)` for finished periods whose length is 1..14 days, rounded; otherwise 5.
+6. `estimatedEndDate(start, records) = start + averagePeriodDays(records) - 1`: the assumed last day of a period with no recorded end. It feeds Home's "Estimated finish" line and an open period's calendar event.
 
 ## Data model and storage
 
@@ -142,7 +148,9 @@ class PeriodRecord { final DateTime start; final DateTime? end; }  // dates are 
 - OAuth scope: `https://www.googleapis.com/auth/calendar.app.created` (least privilege: lets the app create and manage only calendars it created).
 - Connect: sign in -> create secondary calendar with `summary: "Full Stop"` -> save its id -> run a sync.
 - Sync (called after every period change while connected, and once after connecting): list all events in the Full Stop calendar, delete them, then insert fresh all-day events:
-  - each recorded period: title "Period", from start to end inclusive (open period: start through today).
+  - each recorded period: title "Period", from start to end inclusive (open
+    period: start through its estimated finish, i.e. `averagePeriodDays` long,
+    but never earlier than today).
   - next 3 estimated periods: title "Period (estimated)", each `averagePeriodDays` long, starting at `E`, `E + cycle`, `E + 2*cycle`. Skip estimated periods that start before today.
   - All-day events use `start: {date}` and `end: {date}` where `end` is EXCLUSIVE (the day after the last day).
 - If the calendar returns 404 (user deleted it), create it again.

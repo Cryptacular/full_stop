@@ -65,6 +65,25 @@ void main() {
     });
   });
 
+  group('estimatedEndDate', () {
+    test('uses the default length when nothing is finished', () {
+      expect(
+        estimatedEndDate(DateTime(2026, 9, 1), const []),
+        DateTime(2026, 9, 5),
+      );
+    });
+
+    test('uses the average of finished periods', () {
+      expect(
+        estimatedEndDate(DateTime(2026, 9, 1), [
+          _record('2026-07-01', '2026-07-04'), // 4 days
+          _record('2026-07-29', '2026-08-03'), // 6 days
+        ]),
+        DateTime(2026, 9, 5),
+      );
+    });
+  });
+
   group('averagePeriodDays', () {
     test('defaults to 5 without finished periods', () {
       expect(averagePeriodDays(const []), defaultPeriodLengthDays);

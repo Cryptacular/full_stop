@@ -45,6 +45,10 @@ void main() {
 
     expect(find.text('3'), findsOneWidget);
     expect(find.text('3 days since your period started'), findsOneWidget);
+    expect(
+      find.text('Estimated finish ${formatShort(addDays(today(), 1))}'),
+      findsOneWidget,
+    );
     expect(find.text('Period finished'), findsOneWidget);
 
     final semantics = tester.ensureSemantics();
@@ -92,6 +96,42 @@ void main() {
 
     expect(find.text('0'), findsOneWidget);
     expect(find.text('Your period started today'), findsOneWidget);
+    expect(
+      find.text('Estimated finish ${formatShort(addDays(today(), 4))}'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('an estimated finish today says so', (tester) async {
+    final periods = await PeriodStore.load();
+    await periods.startPeriod(addDays(today(), -4));
+    await pumpHome(tester, periods);
+
+    expect(find.text('Estimated finish today'), findsOneWidget);
+  });
+
+  testWidgets('a period running long says the estimate has passed', (
+    tester,
+  ) async {
+    final periods = await PeriodStore.load();
+    final start = addDays(today(), -8);
+    await periods.startPeriod(start);
+    await pumpHome(tester, periods);
+
+    expect(
+      find.text('Estimated finish was ${formatShort(addDays(start, 4))}'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a finished period shows no estimated finish', (tester) async {
+    final periods = await PeriodStore.load();
+    final start = addDays(today(), -10);
+    await periods.startPeriod(start);
+    await periods.endPeriod(addDays(start, 4));
+    await pumpHome(tester, periods);
+
+    expect(find.textContaining('Estimated finish'), findsNothing);
   });
 
   testWidgets('a finished period offers a start and an estimate', (tester) async {

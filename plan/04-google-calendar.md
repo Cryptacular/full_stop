@@ -20,9 +20,9 @@ Goal: optional connection that maintains a "Full Stop" calendar with recorded an
    class CalendarEventSpec { final String title; final DateTime firstDay; final DateTime lastDay; /* inclusive */ }
    List<CalendarEventSpec> buildCalendarEvents(List<PeriodRecord> records, DateTime today);
    ```
-   - One "Period" event per record (open record: `firstDay = start`, `lastDay = today`).
+   - One "Period" event per record (open record: `firstDay = start`, `lastDay = start + averagePeriodDays - 1`, but never before `today`).
    - Up to 3 "Period (estimated)" events using `predictNext` and `averagePeriodDays`, spaced by `cycleLengthDays`, skipping any whose first day is before `today`.
-   - Tests in `test/calendar_events_test.dart`: empty records -> empty; one closed record -> 1 recorded + 3 estimated; open record ends today; estimated events never start in the past; estimated length equals average period length.
+   - Tests in `test/calendar_events_test.dart`: empty records -> empty; one closed record -> 1 recorded + 3 estimated; an open record lasts the average period length; an open record never ends before today; estimated events never start in the past; estimated length equals average period length.
 3. **`lib/services/calendar_service.dart`**: the ONLY file allowed to import `package:http`.
    ```dart
    class CalendarService {

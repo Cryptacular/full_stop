@@ -53,6 +53,11 @@ Prediction? predictNext(List<PeriodRecord> records) {
   );
 }
 
+/// The day a period that started on [start] is expected to finish, assuming it
+/// lasts as long as the recent average (or [defaultPeriodLengthDays]).
+DateTime estimatedEndDate(DateTime start, List<PeriodRecord> records) =>
+    addDays(dateOnly(start), averagePeriodDays(records) - 1);
+
 /// Mean length in days of finished periods with a plausible length, rounded.
 int averagePeriodDays(List<PeriodRecord> records) {
   final lengths = <int>[];

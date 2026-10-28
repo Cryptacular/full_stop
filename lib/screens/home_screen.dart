@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../logic/date_utils.dart';
 import '../logic/prediction.dart';
+import '../models/period_record.dart';
 import '../state/period_store.dart';
 import '../theme.dart';
 import '../widgets/big_button.dart';
@@ -75,6 +76,15 @@ class HomeScreen extends StatelessWidget {
                               style: textTheme.bodyLarge,
                               textAlign: TextAlign.center,
                             ),
+                            if (onPeriod) ...[
+                              const SizedBox(height: kSpaceWithinGroup),
+                              Text(
+                                _finishLine(periods.last!.start,
+                                    periods.records, referenceDay),
+                                style: textTheme.bodyLarge,
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
                             const SizedBox(height: kSpaceBetweenGroups),
                             Text(
                               _estimateLine(prediction, referenceDay),
@@ -139,6 +149,19 @@ class HomeScreen extends StatelessWidget {
     return onPeriod
         ? '$unit since your period started'
         : '$unit since your last period started';
+  }
+
+  String _finishLine(
+    DateTime start,
+    List<PeriodRecord> records,
+    DateTime referenceDay,
+  ) {
+    final finish = estimatedEndDate(start, records);
+    final label = formatShort(finish);
+    final remaining = daysBetween(referenceDay, finish);
+    if (remaining == 0) return 'Estimated finish today';
+    if (remaining < 0) return 'Estimated finish was $label';
+    return 'Estimated finish $label';
   }
 
   String _estimateLine(Prediction? prediction, DateTime referenceDay) {
