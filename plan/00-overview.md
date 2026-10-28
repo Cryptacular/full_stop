@@ -33,6 +33,8 @@ Everything is stored on the device. Optional one-way sync of dates to a "Full St
   ("14 Oct 2026 – 18 Oct 2026") and the length underneath ("5 days"). An open
   period reads "14 Oct 2026 – ongoing" / "Ongoing".
 - Tapping a row opens the Edit Period screen for that period.
+- Each row also has a trash button (tooltip "Delete period") that asks
+  "Delete this period?" and only removes the period after the user confirms.
 - A "Log a past period" button at the bottom opens the Edit Period screen with
   no dates chosen.
 - Empty state: "No periods logged yet."

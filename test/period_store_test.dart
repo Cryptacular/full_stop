@@ -216,6 +216,60 @@ void main() {
     });
   });
 
+  group('deleting a period', () {
+    test('removes it and persists the change', () async {
+      final store = await PeriodStore.load();
+      final first = addDays(today(), -40);
+      final second = addDays(today(), -10);
+      await store.addPastPeriod(start: first, end: addDays(first, 4));
+      await store.addPastPeriod(start: second, end: addDays(second, 4));
+
+      await store.deletePeriod(store.records.first);
+
+      expect(store.records.single.start, second);
+      final reloaded = await PeriodStore.load();
+      expect(reloaded.records.single.start, second);
+    });
+
+    test('can remove the period that is in progress', () async {
+      final store = await PeriodStore.load();
+      await store.startPeriod(addDays(today(), -2));
+      expect(store.isOnPeriod, isTrue);
+
+      await store.deletePeriod(store.records.single);
+
+      expect(store.records, isEmpty);
+      expect(store.isOnPeriod, isFalse);
+      expect((await PeriodStore.load()).records, isEmpty);
+    });
+
+    test('notifies listeners once', () async {
+      final store = await PeriodStore.load();
+      final start = addDays(today(), -10);
+      await store.addPastPeriod(start: start, end: addDays(start, 4));
+
+      var notifications = 0;
+      store.addListener(() => notifications++);
+      await store.deletePeriod(store.records.single);
+
+      expect(notifications, 1);
+    });
+
+    test('ignores a period that is no longer recorded', () async {
+      final store = await PeriodStore.load();
+      final start = addDays(today(), -10);
+      await store.addPastPeriod(start: start, end: addDays(start, 4));
+      final missing = PeriodRecord(start: addDays(today(), -20));
+
+      var notifications = 0;
+      store.addListener(() => notifications++);
+      await store.deletePeriod(missing);
+
+      expect(store.records, hasLength(1));
+      expect(notifications, 0);
+    });
+  });
+
   group('editing a period', () {
     test('moves the dates and persists them', () async {
       final store = await PeriodStore.load();

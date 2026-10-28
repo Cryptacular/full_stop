@@ -145,6 +145,15 @@ class PeriodStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Removes [record] from the log. Does nothing when it is already gone.
+  Future<void> deletePeriod(PeriodRecord record) async {
+    final index = _records.indexOf(record);
+    if (index < 0) return;
+    _records.removeAt(index);
+    await _save();
+    notifyListeners();
+  }
+
   /// Throws [ArgumentError] with a human-readable message when [candidate]
   /// cannot be stored next to the other records.
   void _check(PeriodRecord candidate, {int? ignoring}) {

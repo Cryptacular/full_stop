@@ -4,12 +4,19 @@ import '../logic/date_utils.dart';
 import '../models/period_record.dart';
 import '../theme.dart';
 
-/// One logged period in the history list: its dates and how long it lasted.
+/// One logged period in the history list: its dates, how long it lasted, and a
+/// button to delete it.
 class PeriodTile extends StatelessWidget {
-  const PeriodTile({super.key, required this.record, required this.onTap});
+  const PeriodTile({
+    super.key,
+    required this.record,
+    required this.onTap,
+    required this.onDelete,
+  });
 
   final PeriodRecord record;
   final VoidCallback onTap;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -51,9 +58,11 @@ class PeriodTile extends StatelessWidget {
                     ],
                   ),
                 ),
-                Icon(
-                  Icons.chevron_right,
+                IconButton(
+                  tooltip: 'Delete period',
+                  icon: const Icon(Icons.delete_outline),
                   color: theme.colorScheme.onSurfaceVariant,
+                  onPressed: onDelete,
                 ),
               ],
             ),

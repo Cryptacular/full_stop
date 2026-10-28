@@ -64,3 +64,6 @@ that day at 08:59 and wait.
   only enabled reminders fire.
 - Finish a period, then check that no "late" reminders fire for the old
   estimate (all reminders are cancelled and rescheduled on every change).
+- Delete a period in History: the confirmation appears, "Cancel" keeps it,
+  "Delete" removes it, and it stays gone after reopening the app. While Google
+  Calendar is connected, its event disappears from the Full Stop calendar too.

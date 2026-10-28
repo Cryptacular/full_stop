@@ -117,6 +117,46 @@ void main() {
     expect(periods.records.single.end, today());
   });
 
+  testWidgets('deleting a period asks first and can be cancelled', (
+    tester,
+  ) async {
+    final periods = await PeriodStore.load();
+    final start = addDays(today(), -12);
+    await periods.addPastPeriod(start: start, end: addDays(start, 4));
+    await pumpHistory(tester, periods);
+
+    await tester.tap(find.byTooltip('Delete period'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Delete this period?'), findsOneWidget);
+    expect(
+      find.textContaining('will be removed from your history'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Delete this period?'), findsNothing);
+    expect(periods.records, hasLength(1));
+  });
+
+  testWidgets('confirming the dialog deletes the period', (tester) async {
+    final periods = await PeriodStore.load();
+    final start = addDays(today(), -12);
+    await periods.addPastPeriod(start: start, end: addDays(start, 4));
+    await pumpHistory(tester, periods);
+
+    await tester.tap(find.byTooltip('Delete period'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Delete this period?'), findsNothing);
+    expect(find.text('No periods logged yet.'), findsOneWidget);
+    expect(periods.records, isEmpty);
+  });
+
   testWidgets('an edited period can be saved without changes', (tester) async {
     final periods = await PeriodStore.load();
     final start = addDays(today(), -12);

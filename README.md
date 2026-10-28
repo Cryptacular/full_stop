@@ -34,7 +34,7 @@ shows "Google sign-in is not set up yet".
 ## Notes
 
 - History lists every logged period, newest first, and lets you correct its
-  dates or log a period you missed.
+  dates, delete it (after a confirmation), or log a period you missed.
 - Six colour palettes, picked in Settings and stored on the device; the choice
   survives a restart. The default is Greyscale. Palettes live in
   `lib/models/palette.dart`.

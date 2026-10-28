@@ -87,7 +87,7 @@ Pre-made decisions already baked into the plan:
 - The editor still limits *new* dates to 365 days back (same as Home). When an existing record is older than that, its own start date is used as the picker's lower bound so it remains editable.
 - A new past period needs both dates: an ongoing period is logged through Home's "Period started" with a changed date, so the editor never creates a second open period. Picking a start date prefills the end with a 5-day period (clamped to today).
 - Only the most recent period can be open. Its editor offers "Not finished yet" to clear the end, which is the only way to undo an accidental "Period finished".
-- No delete. A wrongly logged period is corrected by moving its dates. Add one if the human asks for it.
+- No delete. A wrongly logged period is corrected by moving its dates. Add one if the human asks for it. (Superseded: History rows now have a delete button, see "Deleting periods" below.)
 - `updatePeriod` returns early when the dates are unchanged, so opening a period's editor and pressing Save does not reschedule reminders or sync the calendar.
 - Saving goes through `PeriodStore.notifyListeners`, so the existing coordinator in `app.dart` reschedules reminders and syncs the calendar without any new wiring.
 
@@ -103,6 +103,13 @@ Pre-made decisions already baked into the plan:
 - Home shows one extra line while a period is in progress: "Estimated finish Fri 14 Nov", "Estimated finish today", or "Estimated finish was Fri 14 Nov" once the estimate has passed. Finished periods show no such line.
 - The calendar event for an open period now covers start through its estimated finish instead of start through today. It is still never shorter than the days already elapsed: when a period runs longer than the average, the event ends today.
 - Finished periods keep their recorded end in the calendar; the clamp to today only applies to an open period.
+
+## Deleting periods (requested by the human)
+
+- History rows end with a trailing trash icon button (tooltip "Delete period") in place of the old chevron, so the date range still fits on one line at a typical phone width. Tapping the rest of the row opens the editor.
+- The confirmation dialog is titled "Delete this period?", names the dates (or "ongoing"), and offers "Cancel" and "Delete". Nothing is removed unless "Delete" is tapped.
+- `PeriodStore.deletePeriod(record)` finds the record by value, removes it, persists and notifies, so the existing coordinator reschedules reminders and syncs the calendar. A record that is no longer stored is ignored without notifying.
+- Deleting the period that is in progress is allowed: it is the only way to undo an accidental "Period started", and it simply leaves no period in progress.
 
 
 
