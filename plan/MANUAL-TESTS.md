@@ -19,11 +19,10 @@ clock forward.
    the day before the reminder at 08:59, wait for the minute to tick over, or
    set the clock to 08:58 and wait.
 
-## The five reminders
+## The four reminders
 
 For each row: note the date, then set the device date to that day at 08:59 and
-wait for 09:00. `E` is the estimated start date; `S` is the start of the period
-that is currently in progress.
+wait for 09:00. `E` is the estimated start date.
 
 | Type | Date | Expected body | Buttons |
 |------|------|---------------|---------|
@@ -31,11 +30,8 @@ that is currently in progress.
 | `dayOf` | `E` | "Your period may start today." | "Start now", "Turn off reminders" |
 | `twoDaysLate` | `E + 2` | "Your period may be 2 days late. Has it started?" | "Start now", "Turn off reminders" |
 | `fiveDaysLate` | `E + 5` | "Your period may be 5 days late. Open Full Stop to update it." | none |
-| `periodFinished` | `S + 5` | "Your period started 5 days ago. Has it finished?" | "Period finished", "Turn off reminders" |
 
-All five use the title "Full Stop". `periodFinished` only exists while a period
-is open: log a period start 5 days ago (do not finish it), then set the clock to
-that day at 08:59 and wait.
+All four use the title "Full Stop".
 
 ## Buttons
 
@@ -43,13 +39,9 @@ that day at 08:59 and wait.
 - **"Start now"** (types 1-3): the app opens on the Confirm Date screen with
   "When did your period start?" and today's date. Confirming saves the period
   and all reminders move a cycle into the future.
-- **"Period finished"** (`periodFinished`): the app opens on the Confirm Date
-  screen with "When did your period finish?" and today's date. Confirming ends
-  the period; the finished reminder is not rescheduled because no period is open
-  any more.
 - **"Turn off reminders"** (every type except `fiveDaysLate`), app closed: the
   notification disappears, the app does NOT open, and the next time Settings is
-  opened all three switches are off. Re-enabling a switch and reopening the app
+  opened all reminder switches are off. Re-enabling a switch and reopening the app
   reschedules reminders.
 - **"Turn off reminders", app open in the foreground**: same result; the app
   must not open a new screen.

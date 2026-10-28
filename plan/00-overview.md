@@ -65,10 +65,9 @@ Everything is stored on the device. Optional one-way sync of dates to a "Full St
   - Status line: "Notifications are allowed" / "Notifications are off".
   - If off: button "Allow notifications". It requests OS permission; if still not granted afterwards (user previously denied, or OS will not show the dialog again), open the app's OS notification settings.
   - If on: a quiet text button "Manage in system settings" (opens OS notification settings for this app).
-  - Three switches, one per reminder group (disabled and greyed while OS permission is off):
+  - Two switches, one per reminder group (disabled and greyed while OS permission is off):
     1. Expected period reminder
-    2. Period finished reminder
-    3. Late period reminder
+    2. Late period reminder
   - Each switch turns every reminder in its group on or off. The reminders
     themselves are not listed.
   - Re-check permission status when the app returns to foreground.
@@ -95,13 +94,8 @@ Delivered at **09:00 local time** on the dates below. Estimated start date = `E`
 | 2 | `dayOf`           | E          | "Start now", "Turn off reminders"         |
 | 3 | `twoDaysLate`     | E + 2 days | "Start now", "Turn off reminders"         |
 | 4 | `fiveDaysLate`    | E + 5 days | none                                      |
-| 5 | `periodFinished`  | S + 5 days | "Period finished", "Turn off reminders"   |
-
-`S` is the start of the period that is currently in progress, so reminder 5
-only exists while the user is on their period.
 
 - "Start now" opens the app on the Confirm Date screen (mode: start).
-- "Period finished" opens the app on the Confirm Date screen (mode: end).
 - "Turn off reminders" turns every reminder off (works without opening the app).
 - Tapping the notification body just opens the app on Home.
 - "If they haven't marked it as started yet" is achieved by cancelling and rescheduling ALL notifications every time period data or settings change, and on every app launch/resume. Marking a period as started moves `E` ~a cycle into the future, so the late reminders never fire.
@@ -111,7 +105,6 @@ only exists while the user is on their period.
   - 2: "Your period may start today."
   - 3: "Your period may be 2 days late. Has it started?"
   - 4: "Your period may be 5 days late. Open Full Stop to update it."
-  - 5: "Your period started 5 days ago. Has it finished?"
   - Title for all: "Full Stop".
 - Use inexact scheduling (no exact-alarm permission needed).
 

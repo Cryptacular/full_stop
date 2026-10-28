@@ -29,20 +29,12 @@ const Map<ReminderType, int> reminderOffsets = {
   ReminderType.fiveDaysLate: 5,
 };
 
-/// The "has your period finished?" reminder fires this many days after the
-/// current period started.
-const int periodFinishedOffsetDays = 5;
-
 /// Every reminder fires at 09:00 local time.
 const int reminderHour = 9;
 
 /// The reminders that should still be scheduled, earliest first.
-///
-/// [openPeriodStart] is the start of the period in progress, or null when the
-/// user is not on their period.
 List<PlannedReminder> planReminders({
   required Prediction? prediction,
-  required DateTime? openPeriodStart,
   required bool Function(ReminderType) isEnabled,
   required DateTime now,
 }) {
@@ -54,11 +46,6 @@ List<PlannedReminder> planReminders({
       final day = addDays(prediction.nextStart, reminderOffsets[type]!);
       _addIfFuture(planned, type, day, now);
     }
-  }
-
-  if (openPeriodStart != null && isEnabled(ReminderType.periodFinished)) {
-    final day = addDays(openPeriodStart, periodFinishedOffsetDays);
-    _addIfFuture(planned, ReminderType.periodFinished, day, now);
   }
 
   planned.sort((a, b) => a.when.compareTo(b.when));

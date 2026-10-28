@@ -10,13 +10,11 @@ import '../logic/reminder_plan.dart';
 import '../models/reminder_type.dart';
 
 const String startNowActionId = 'start_now';
-const String finishNowActionId = 'finish_now';
 const String turnOffActionId = 'turn_off';
 
 const String _channelId = 'reminders';
 const String _channelName = 'Reminders';
 const String _startCategoryId = 'reminders';
-const String _finishedCategoryId = 'reminders_finished';
 
 const Map<ReminderType, String> _bodies = {
   ReminderType.threeDaysBefore: 'Your period may start in 3 days.',
@@ -24,8 +22,6 @@ const Map<ReminderType, String> _bodies = {
   ReminderType.twoDaysLate: 'Your period may be 2 days late. Has it started?',
   ReminderType.fiveDaysLate:
       'Your period may be 5 days late. Open Full Stop to update it.',
-  ReminderType.periodFinished:
-      'Your period started 5 days ago. Has it finished?',
 };
 
 /// Actions for the reminders that ask whether a period has started.
@@ -41,32 +37,10 @@ final DarwinNotificationCategory _startCategory = DarwinNotificationCategory(
   ],
 );
 
-/// Actions for the reminder that asks whether a period has finished.
-final DarwinNotificationCategory _finishedCategory = DarwinNotificationCategory(
-  _finishedCategoryId,
-  actions: [
-    DarwinNotificationAction.plain(
-      finishNowActionId,
-      'Period finished',
-      options: {DarwinNotificationActionOption.foreground},
-    ),
-    DarwinNotificationAction.plain(turnOffActionId, 'Turn off reminders'),
-  ],
-);
-
 const List<AndroidNotificationAction> _startActions = [
   AndroidNotificationAction(
     startNowActionId,
     'Start now',
-    showsUserInterface: true,
-  ),
-  AndroidNotificationAction(turnOffActionId, 'Turn off reminders'),
-];
-
-const List<AndroidNotificationAction> _finishedActions = [
-  AndroidNotificationAction(
-    finishNowActionId,
-    'Period finished',
     showsUserInterface: true,
   ),
   AndroidNotificationAction(turnOffActionId, 'Turn off reminders'),
@@ -108,7 +82,7 @@ class NotificationService {
         requestAlertPermission: false,
         requestBadgePermission: false,
         requestSoundPermission: false,
-        notificationCategories: [_startCategory, _finishedCategory],
+        notificationCategories: [_startCategory],
       ),
     );
 
@@ -134,9 +108,8 @@ class NotificationService {
   }
 
   void _handleResponse(NotificationResponse response) {
-    final actionId = response.actionId;
-    if (actionId == startNowActionId || actionId == finishNowActionId) {
-      _onForegroundAction?.call(actionId!);
+    if (response.actionId == startNowActionId) {
+      _onForegroundAction?.call(startNowActionId);
     }
   }
 
@@ -228,19 +201,7 @@ class NotificationService {
   }
 
   NotificationDetails _detailsFor(ReminderType type) {
-    final String? categoryId;
-    final List<AndroidNotificationAction>? actions;
-    switch (type) {
-      case ReminderType.fiveDaysLate:
-        categoryId = null;
-        actions = null;
-      case ReminderType.periodFinished:
-        categoryId = _finishedCategoryId;
-        actions = _finishedActions;
-      default:
-        categoryId = _startCategoryId;
-        actions = _startActions;
-    }
+    final actions = type == ReminderType.fiveDaysLate ? null : _startActions;
 
     return NotificationDetails(
       android: AndroidNotificationDetails(
@@ -252,20 +213,19 @@ class NotificationService {
         category: AndroidNotificationCategory.reminder,
         actions: actions,
       ),
-      iOS: DarwinNotificationDetails(categoryIdentifier: categoryId),
+      iOS: DarwinNotificationDetails(
+        categoryIdentifier: actions == null ? null : _startCategoryId,
+      ),
     );
   }
 
-  /// Returns the action id when the app was launched by "Start now" or
-  /// "Period finished".
+  /// Returns [startNowActionId] when the app was launched by "Start now".
   Future<String?> launchActionIfAny() async {
     try {
       final details = await _plugin.getNotificationAppLaunchDetails();
       if (details == null || !details.didNotificationLaunchApp) return null;
       final actionId = details.notificationResponse?.actionId;
-      if (actionId == startNowActionId || actionId == finishNowActionId) {
-        return actionId;
-      }
+      if (actionId == startNowActionId) return actionId;
       return null;
     } catch (error) {
       debugPrint('Could not read the launch notification: $error');

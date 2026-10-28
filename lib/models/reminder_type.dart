@@ -3,8 +3,7 @@ enum ReminderType {
   threeDaysBefore('notif_threeDaysBefore'),
   dayOf('notif_dayOf'),
   twoDaysLate('notif_twoDaysLate'),
-  fiveDaysLate('notif_fiveDaysLate'),
-  periodFinished('notif_periodFinished');
+  fiveDaysLate('notif_fiveDaysLate');
 
   const ReminderType(this.prefKey);
 

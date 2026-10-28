@@ -73,8 +73,6 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     if (granted) {
       final plan = planReminders(
         prediction: predictNext(widget.periods.records),
-        openPeriodStart:
-            widget.periods.isOnPeriod ? widget.periods.last!.start : null,
         isEnabled: widget.settings.isEnabled,
         now: DateTime.now(),
       );
@@ -85,25 +83,14 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   }
 
   void _onNotificationAction(String actionId) {
-    final ConfirmMode mode;
-    switch (actionId) {
-      case startNowActionId:
-        mode = ConfirmMode.start;
-      case finishNowActionId:
-        mode = ConfirmMode.end;
-      default:
-        return;
-    }
-    // "Start now" only makes sense when no period is open, "Period finished"
-    // only when one is.
-    final canOpen = mode == ConfirmMode.start
-        ? !widget.periods.isOnPeriod
-        : widget.periods.isOnPeriod;
-    if (!canOpen) return;
+    if (actionId != startNowActionId) return;
+    // "Start now" only makes sense while no period is open.
+    if (widget.periods.isOnPeriod) return;
 
     navigatorKey.currentState?.push(
       MaterialPageRoute<void>(
-        builder: (_) => ConfirmDateScreen(store: widget.periods, mode: mode),
+        builder: (_) =>
+            ConfirmDateScreen(store: widget.periods, mode: ConfirmMode.start),
       ),
     );
   }

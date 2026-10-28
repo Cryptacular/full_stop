@@ -17,7 +17,6 @@ void main() {
   test('plans all four reminders when the estimate is far ahead', () {
     final plan = planReminders(
       prediction: _predictionOn('2026-11-14'),
-      openPeriodStart: null,
       isEnabled: _allEnabled,
       now: DateTime(2026, 11, 1, 8),
     );
@@ -36,7 +35,6 @@ void main() {
   test('skips reminders whose time has passed', () {
     final plan = planReminders(
       prediction: _predictionOn('2026-11-14'),
-      openPeriodStart: null,
       isEnabled: _allEnabled,
       now: DateTime(2026, 11, 12),
     );
@@ -50,7 +48,6 @@ void main() {
   test('skips disabled reminders', () {
     final plan = planReminders(
       prediction: _predictionOn('2026-11-14'),
-      openPeriodStart: null,
       isEnabled: (type) => type != ReminderType.twoDaysLate,
       now: DateTime(2026, 11, 1),
     );
@@ -61,10 +58,9 @@ void main() {
     ]);
   });
 
-  test('returns nothing without a prediction and without an open period', () {
+  test('returns nothing without a prediction', () {
     final plan = planReminders(
       prediction: null,
-      openPeriodStart: null,
       isEnabled: _allEnabled,
       now: DateTime(2026, 11, 1),
     );
@@ -74,7 +70,6 @@ void main() {
   test('skips a reminder at exactly the current time', () {
     final plan = planReminders(
       prediction: _predictionOn('2026-11-14'),
-      openPeriodStart: null,
       isEnabled: _allEnabled,
       now: DateTime(2026, 11, 11, 9),
     );
@@ -83,70 +78,5 @@ void main() {
       ReminderType.twoDaysLate,
       ReminderType.fiveDaysLate,
     ]);
-  });
-
-  group('on period', () {
-    test('asks whether the period has finished 5 days after it started', () {
-      final plan = planReminders(
-        prediction: _predictionOn('2026-11-24'),
-        openPeriodStart: fromIso('2026-11-08'),
-        isEnabled: _allEnabled,
-        now: DateTime(2026, 11, 8, 12),
-      );
-      final finished = plan.where(
-        (r) => r.type == ReminderType.periodFinished,
-      );
-      expect(finished, hasLength(1));
-      expect(finished.first.when, DateTime(2026, 11, 13, 9));
-    });
-
-    test('the finished reminder is first when it comes first', () {
-      final plan = planReminders(
-        prediction: _predictionOn('2026-11-24'),
-        openPeriodStart: fromIso('2026-11-08'),
-        isEnabled: _allEnabled,
-        now: DateTime(2026, 11, 8, 12),
-      );
-      expect(plan.first.type, ReminderType.periodFinished);
-    });
-
-    test('skips the finished reminder when it is disabled', () {
-      final plan = planReminders(
-        prediction: _predictionOn('2026-11-24'),
-        openPeriodStart: fromIso('2026-11-08'),
-        isEnabled: (type) => type != ReminderType.periodFinished,
-        now: DateTime(2026, 11, 8, 12),
-      );
-      expect(
-        plan.map((r) => r.type),
-        isNot(contains(ReminderType.periodFinished)),
-      );
-    });
-
-    test('skips the finished reminder when day 5 has already passed', () {
-      final plan = planReminders(
-        prediction: _predictionOn('2026-11-24'),
-        openPeriodStart: fromIso('2026-11-08'),
-        isEnabled: _allEnabled,
-        now: DateTime(2026, 11, 14),
-      );
-      expect(
-        plan.map((r) => r.type),
-        isNot(contains(ReminderType.periodFinished)),
-      );
-    });
-
-    test('a period started today still gets the finished reminder', () {
-      final plan = planReminders(
-        prediction: _predictionOn('2026-12-07'),
-        openPeriodStart: fromIso('2026-11-08'),
-        isEnabled: _allEnabled,
-        now: DateTime(2026, 11, 8, 8),
-      );
-      expect(
-        plan.firstWhere((r) => r.type == ReminderType.periodFinished).when,
-        DateTime(2026, 11, 13, 9),
-      );
-    });
   });
 }

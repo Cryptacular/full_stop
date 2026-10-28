@@ -7,9 +7,6 @@ enum ReminderGroup {
     ReminderType.threeDaysBefore,
     ReminderType.dayOf,
   ]),
-  periodFinished('Period finished reminder', [
-    ReminderType.periodFinished,
-  ]),
   latePeriod('Late period reminder', [
     ReminderType.twoDaysLate,
     ReminderType.fiveDaysLate,

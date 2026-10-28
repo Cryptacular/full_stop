@@ -111,6 +111,14 @@ Pre-made decisions already baked into the plan:
 - `PeriodStore.deletePeriod(record)` finds the record by value, removes it, persists and notifies, so the existing coordinator reschedules reminders and syncs the calendar. A record that is no longer stored is ignored without notifying.
 - Deleting the period that is in progress is allowed: it is the only way to undo an accidental "Period started", and it simply leaves no period in progress.
 
+## Removing the period finished reminder (requested by the human)
+
+- Removed `ReminderType.periodFinished`, its "Period finished reminder" switch in Settings (the screen now lists two groups: expected period and late period), the reminder itself, and its "Period finished" notification action (the Android action list and the iOS `reminders_finished` category).
+- `planReminders` lost its `openPeriodStart` parameter and `periodFinishedOffsetDays` went away with it, since nothing else used them. `app.dart` no longer passes the open period's start.
+- Notification ids stay `type.index + 1` and the enum kept its original order, so ids 1-4 are unchanged and id 5 is never scheduled again. Any id-5 notification still sitting on a device disappears at the next reschedule, because every launch/resume cancels and replans.
+- The stored `notif_periodFinished` value is left alone and is now ignored; no migration is needed.
+- Home's "Period finished" button and the Confirm Date end mode are unchanged. Only the reminder went away.
+
 
 
 

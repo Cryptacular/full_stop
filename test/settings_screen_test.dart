@@ -76,7 +76,7 @@ void main() {
     for (final group in ReminderGroup.values) {
       expect(find.text(group.label), findsOneWidget);
     }
-    expect(find.text('5 days after my period starts'), findsNothing);
+    expect(find.text('Period finished reminder'), findsNothing);
   });
 
   testWidgets('one switch turns a whole group on and off', (tester) async {
