@@ -102,6 +102,8 @@ jobs:
         if: steps.version.outputs.changed == 'true'
         uses: subosito/flutter-action@v2
         with:
+          # Keep CI on the same Flutter version as local development (.fvmrc).
+          flutter-version-file: .fvmrc
           channel: stable
           cache: true
 
