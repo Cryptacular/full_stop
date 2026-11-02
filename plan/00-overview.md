@@ -10,8 +10,9 @@ Everything is stored on the device. Optional one-way sync of dates to a "Full St
 ### Home screen
 - Big number: "Day 4" – the day number since the latest period started, counting
   from 1 on the day it started – with "of your period" on the line under it.
-  - Shown only while a period is in progress. Once the period is finished the
-    screen shows only the estimate of the next one.
+  - Shown only while a period is in progress and its estimated finish has not
+    passed. Once the period is finished, or it is still open past its
+    estimated finish, the screen shows only the estimate of the next one.
   - If no period has ever been logged: show "–" and the text "No periods logged yet".
 - One primary button:
   - Not on period: **"Period started"** -> opens Confirm Date screen (mode: start).
@@ -21,12 +22,12 @@ Everything is stored on the device. Optional one-way sync of dates to a "Full St
   - If the estimate date is in the past: "Expected 3 days ago".
   - Small caption under it: either "Based on your last 4 cycles" or "Based on a typical 29-day cycle".
   - If no period has ever been logged: "Log your first period to see an estimate".
-- While a period is in progress, a line under the count gives its estimated
-  finish date: "Estimated finish Fri 14 Nov". It uses the same small, faint
-  style as the estimate caption. The default is the average period
-  length (5 days until enough periods are logged).
+- While a period is in progress and inside its estimated length, a line under
+  the count gives its estimated finish date: "Estimated finish Fri 14 Nov". It
+  uses the same small, faint style as the estimate caption. The default is the
+  average period length (5 days until enough periods are logged).
   - If that day is today: "Estimated finish today".
-  - If it has already passed: "Estimated finish was Fri 14 Nov".
+  - Once that day has passed, the whole current-period block is hidden.
 - A settings button (icon button, top right, tooltip "Settings").
 - A History icon button (top right, just left of the settings button, tooltip
   "History") opens the History screen.

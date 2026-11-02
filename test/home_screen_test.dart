@@ -34,11 +34,16 @@ void main() {
 
     expect(find.text('No periods logged yet'), findsOneWidget);
     expect(find.text('Period started'), findsOneWidget);
-    expect(find.text('Log your first period to see an estimate'), findsOneWidget);
+    expect(
+      find.text('Log your first period to see an estimate'),
+      findsOneWidget,
+    );
     expect(find.text('–'), findsOneWidget);
   });
 
-  testWidgets('an open period counts days and offers to finish', (tester) async {
+  testWidgets('an open period counts days and offers to finish', (
+    tester,
+  ) async {
     final periods = await PeriodStore.load();
     await periods.startPeriod(addDays(today(), -3));
     await pumpHome(tester, periods);
@@ -76,7 +81,10 @@ void main() {
     await periods.endPeriod(addDays(start, 4));
     await pumpHome(tester, periods);
 
-    expect(find.text('Log your first period to see an estimate'), findsOneWidget);
+    expect(
+      find.text('Log your first period to see an estimate'),
+      findsOneWidget,
+    );
     expect(find.textContaining('Next period expected'), findsNothing);
     expect(find.textContaining('Based on a typical'), findsNothing);
   });
@@ -122,7 +130,7 @@ void main() {
     expect(find.text('Estimated finish today'), findsOneWidget);
   });
 
-  testWidgets('a period running long says the estimate has passed', (
+  testWidgets('a period past its estimated finish hides the day counter', (
     tester,
   ) async {
     final periods = await PeriodStore.load();
@@ -130,8 +138,15 @@ void main() {
     await periods.startPeriod(start);
     await pumpHome(tester, periods);
 
+    expect(find.text('Day 9'), findsNothing);
+    expect(find.text('of your period'), findsNothing);
+    expect(find.textContaining('Estimated finish'), findsNothing);
+    expect(find.text('Period finished'), findsOneWidget);
     expect(
-      find.text('Estimated finish was ${formatShort(addDays(start, 4))}'),
+      find.text(
+        'Next period expected in 21 days '
+        '(${formatShortNoBreak(addDays(start, 29))})',
+      ),
       findsOneWidget,
     );
   });
@@ -146,7 +161,9 @@ void main() {
     expect(find.textContaining('Estimated finish'), findsNothing);
   });
 
-  testWidgets('a finished period offers a start and an estimate', (tester) async {
+  testWidgets('a finished period offers a start and an estimate', (
+    tester,
+  ) async {
     final periods = await PeriodStore.load();
     final start = addDays(today(), -5);
     await periods.startPeriod(start);
@@ -216,12 +233,18 @@ void main() {
     addTearDown(tester.view.reset);
 
     final periods = await PeriodStore.load();
-    await periods.startPeriod(addDays(today(), -27));
+    // A 14-day average keeps the day counter on screen long enough to reach
+    // two digits.
+    await periods.addPastPeriod(
+      start: addDays(today(), -60),
+      end: addDays(today(), -47),
+    );
+    await periods.startPeriod(addDays(today(), -13));
     await pumpHome(tester, periods);
 
     expect(tester.takeException(), isNull);
     expect(
-      tester.getSize(find.text('Day 28')).width,
+      tester.getSize(find.text('Day 14')).width,
       lessThanOrEqualTo(390 - 2 * kScreenPadding),
     );
   });

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../logic/date_utils.dart';
+import '../logic/home_status.dart';
 import '../logic/prediction.dart';
-import '../models/period_record.dart';
 import '../state/period_store.dart';
 import '../theme.dart';
 import '../widgets/big_button.dart';
@@ -28,14 +28,8 @@ class HomeScreen extends StatelessWidget {
       listenable: periods,
       builder: (context, _) {
         final referenceDay = today();
-        final days = periods.daysSinceLastStart(referenceDay);
+        final status = homeStatus(periods.records, referenceDay);
         final prediction = predictNext(periods.records, referenceDay);
-        final onPeriod = periods.isOnPeriod;
-
-        final dayNumber = days == null ? null : days + 1;
-        // While no period is in progress there is no current-period section to
-        // show, only the estimate of the next one.
-        final showCurrentPeriod = days == null || onPeriod;
 
         return Scaffold(
           body: SafeArea(
@@ -66,35 +60,21 @@ class HomeScreen extends StatelessWidget {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            if (showCurrentPeriod) ...[
-                              Semantics(
-                                label: _dayLabel(dayNumber),
-                                excludeSemantics: true,
-                                child: Text(
-                                  dayNumber == null ? '–' : 'Day $dayNumber',
-                                  style: textTheme.displayLarge,
-                                  textAlign: TextAlign.center,
-                                ),
-                              ),
-                              const SizedBox(height: kSpaceWithinGroup),
-                              Text(
-                                dayNumber == null
-                                    ? _dayLabel(dayNumber)
-                                    : 'of your period',
-                                style: textTheme.bodyLarge,
-                                textAlign: TextAlign.center,
-                              ),
-                              if (onPeriod) ...[
-                                const SizedBox(height: kSpaceWithinGroup),
-                                Text(
-                                  _finishLine(periods.last!.start,
-                                      periods.records, referenceDay),
-                                  style: textTheme.bodySmall,
-                                  textAlign: TextAlign.center,
-                                ),
-                              ],
-                              const SizedBox(height: kSpaceBetweenSections),
-                            ],
+                            ...switch (status) {
+                              HomeEmpty() => const [_EmptyPeriodBlock()],
+                              HomeCurrentPeriod(
+                                :final dayNumber,
+                                :final estimatedFinish,
+                              ) =>
+                                [
+                                  _CurrentPeriodBlock(
+                                    dayNumber: dayNumber,
+                                    estimatedFinish: estimatedFinish,
+                                    referenceDay: referenceDay,
+                                  ),
+                                ],
+                              HomeEstimateOnly() => const <Widget>[],
+                            },
                             Text(
                               _estimateLine(prediction, referenceDay),
                               style: textTheme.bodyLarge,
@@ -114,10 +94,12 @@ class HomeScreen extends StatelessWidget {
                     ),
                   ),
                   BigButton(
-                    label: onPeriod ? 'Period finished' : 'Period started',
+                    label: periods.isOnPeriod
+                        ? 'Period finished'
+                        : 'Period started',
                     onPressed: () => _openConfirm(
                       context,
-                      onPeriod ? ConfirmMode.end : ConfirmMode.start,
+                      periods.isOnPeriod ? ConfirmMode.end : ConfirmMode.start,
                     ),
                   ),
                 ],
@@ -130,16 +112,14 @@ class HomeScreen extends StatelessWidget {
   }
 
   void _openSettings(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: settingsScreenBuilder),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: settingsScreenBuilder));
   }
 
   void _openHistory(BuildContext context) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => HistoryScreen(periods: periods),
-      ),
+      MaterialPageRoute<void>(builder: (_) => HistoryScreen(periods: periods)),
     );
   }
 
@@ -149,23 +129,6 @@ class HomeScreen extends StatelessWidget {
         builder: (_) => ConfirmDateScreen(store: periods, mode: mode),
       ),
     );
-  }
-
-  String _dayLabel(int? dayNumber) => dayNumber == null
-      ? 'No periods logged yet'
-      : 'Day $dayNumber of your period';
-
-  String _finishLine(
-    DateTime start,
-    List<PeriodRecord> records,
-    DateTime referenceDay,
-  ) {
-    final finish = estimatedEndDate(start, records);
-    final label = formatShort(finish);
-    final remaining = daysBetween(referenceDay, finish);
-    if (remaining == 0) return 'Estimated finish today';
-    if (remaining < 0) return 'Estimated finish was $label';
-    return 'Estimated finish $label';
   }
 
   String _estimateLine(Prediction? prediction, DateTime referenceDay) {
@@ -184,5 +147,93 @@ class HomeScreen extends StatelessWidget {
     }
     if (prediction.cyclesUsed == 1) return 'Based on your last cycle';
     return 'Based on your last ${prediction.cyclesUsed} cycles';
+  }
+}
+
+/// Home's empty variation: a dash where the day number would be.
+class _EmptyPeriodBlock extends StatelessWidget {
+  const _EmptyPeriodBlock();
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Semantics(
+          label: 'No periods logged yet',
+          excludeSemantics: true,
+          child: Text(
+            '–',
+            style: textTheme.displayLarge,
+            textAlign: TextAlign.center,
+          ),
+        ),
+        const SizedBox(height: kSpaceWithinGroup),
+        Text(
+          'No periods logged yet',
+          style: textTheme.bodyLarge,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: kSpaceBetweenSections),
+      ],
+    );
+  }
+}
+
+/// Home's current-period variation: shown only while a period is in progress
+/// AND still inside its estimated length. A period that has run past the
+/// estimate falls back to [HomeEstimateOnly] instead, because "Day 9 of your
+/// period" would be a guess rather than information.
+class _CurrentPeriodBlock extends StatelessWidget {
+  const _CurrentPeriodBlock({
+    required this.dayNumber,
+    required this.estimatedFinish,
+    required this.referenceDay,
+  });
+
+  final int dayNumber;
+  final DateTime estimatedFinish;
+  final DateTime referenceDay;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Semantics(
+          label: 'Day $dayNumber of your period',
+          excludeSemantics: true,
+          child: Text(
+            'Day $dayNumber',
+            style: textTheme.displayLarge,
+            textAlign: TextAlign.center,
+          ),
+        ),
+        const SizedBox(height: kSpaceWithinGroup),
+        Text(
+          'of your period',
+          style: textTheme.bodyLarge,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: kSpaceWithinGroup),
+        Text(
+          _finishLine,
+          style: textTheme.bodySmall,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: kSpaceBetweenSections),
+      ],
+    );
+  }
+
+  /// This block is only shown up to the estimated finish day, so the line is
+  /// never in the past.
+  String get _finishLine {
+    if (daysBetween(referenceDay, estimatedFinish) == 0) {
+      return 'Estimated finish today';
+    }
+    return 'Estimated finish ${formatShort(estimatedFinish)}';
   }
 }

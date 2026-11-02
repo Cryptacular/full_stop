@@ -25,7 +25,10 @@ The full spec is in `plan/00-overview.md`. The build steps are `plan/01-*.md` to
 
 ## Commands
 
-- `flutter pub get`
-- `flutter analyze`
-- `flutter test`
-- `flutter build apk --debug` (final check only)
+Use the Flutter version pinned in `.fvmrc` through FVM; a different SDK resolves
+different transitive test packages and rewrites `pubspec.lock`.
+
+- `fvm flutter pub get`
+- `fvm flutter analyze`
+- `fvm flutter test`
+- `fvm flutter build apk --debug` (final check only)

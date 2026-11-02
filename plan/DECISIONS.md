@@ -163,3 +163,16 @@ Pre-made decisions already baked into the plan:
 - The threshold uses the average cycle length, not the average bleeding length: 3 × the 5-day period would drop the estimate on day 16 of every normal cycle, while 3 × the 29-day cycle keeps it until roughly three missed periods.
 - The rule lives in `predictNext`, so reminders and calendar estimates stop too. That changes nothing visible there: their planned dates were already in the past and got filtered out.
 - Home shows its existing no-estimate line ("Log your first period to see an estimate") in this state, with no extra explanation.
+
+## Hide the day counter once the estimate has passed (requested by the human)
+
+- Home's current-period block (day number, "of your period", estimated finish line) now hides as soon as the day after its estimated finish, while the period is still open. That is the same `estimatedEndDate` number the block was already displaying, so the "Estimated finish was Fri 14 Nov" wording can no longer appear on Home and was removed.
+- The "Period finished" button stays, since the period is still open; the next-period estimate stays too. An open period that has run past its estimate therefore looks exactly like a finished period, apart from the button.
+- `lib/logic/home_status.dart` names the three layouts (`HomeEmpty`, `HomeCurrentPeriod`, `HomeEstimateOnly`) and picks one from the records, so `home_screen.dart` switches on a single value instead of chaining conditions.
+- A period open for more than 3 cycles has no prediction and keeps the existing "Log your first period to see an estimate" line, now in the `HomeEstimateOnly` layout.
+
+## Pinned Flutter SDK (requested by the human)
+
+- The repo pins Flutter 3.47.9 in `.fvmrc`. Running the newer system Flutter (3.44.8) downgraded `matcher`, `meta`, `test_api` and `vector_math` in `pubspec.lock`; the lockfile was correct and the wrong SDK was the problem.
+- `pubspec.yaml` now declares `environment.flutter: ">=3.47.0"`, so an older SDK fails resolution with a clear message instead of quietly rewriting the lockfile.
+- All commands (README, AGENTS.md) use `fvm flutter`, and CI already reads `flutter-version-file: .fvmrc`.

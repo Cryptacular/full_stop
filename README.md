@@ -15,14 +15,17 @@ Google account. Nothing else leaves the device.
 
 ## Run it
 
+The Flutter version is pinned in `.fvmrc` and must be used through FVM, so the
+SDK matches the transitive package versions in `pubspec.lock`.
+
 ```sh
-flutter pub get
-flutter analyze
-flutter test
-flutter run
+fvm flutter pub get
+fvm flutter analyze
+fvm flutter test
+fvm flutter run
 ```
 
-Android and iOS only. The debug APK builds with `flutter build apk --debug`.
+Android and iOS only. The debug APK builds with `fvm flutter build apk --debug`.
 
 ## Google Calendar (optional)
 

@@ -20,6 +20,9 @@ version: 1.0.4+5
 
 environment:
   sdk: ^3.12.2
+  # Pinned by .fvmrc. An older Flutter pins older test packages and would
+  # silently downgrade pubspec.lock, so stop with a clear message instead.
+  flutter: ">=3.47.0"
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
