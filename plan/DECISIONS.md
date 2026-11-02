@@ -196,3 +196,5 @@ Pre-made decisions already baked into the plan:
 - `widgetbook/support/seeded_period_store.dart` seeds `PeriodStore` through `SharedPreferences.setMockInitialValues`. That member is marked `visibleForTesting` (hence one `ignore`), but it is the only supported way to swap in the in-memory backend; the real store would overwrite the periods saved on the device the catalog runs on.
 - Add-ons: `ThemeAddon<Palette>` over the six palettes in `lib/models/palette.dart`, `ViewportAddon` (iPhone SE, iPhone 12, Galaxy S20) and `TextScaleAddon`.
 - `test/home_use_cases_test.dart` renders every use case and checks it still shows the state its name promises, so the catalog cannot drift from Home.
+- History's six data states (empty, one period, several newest first, ongoing, overdue open period, long scrolling list) live in `widgetbook/catalog/history_use_cases.dart`, guarded by `test/history_use_cases_test.dart`.
+- Both screens share `widgetbook/support/sample_periods.dart` (records relative to today) and `SeededStorePreview` (loads the seeded store, then hands it to a builder), so Home and History previews stay two small wrappers.

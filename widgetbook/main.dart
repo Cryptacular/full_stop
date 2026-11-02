@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:widgetbook/widgetbook.dart';
 
+import 'catalog/history_use_cases.dart';
 import 'catalog/home_use_cases.dart';
 import 'support/catalog_addons.dart';
 
@@ -10,6 +11,9 @@ import 'support/catalog_addons.dart';
 /// Run it with: `fvm flutter run -t widgetbook/main.dart`
 void main() {
   runApp(
-    Widgetbook.material(directories: [homeUseCases()], addons: catalogAddons()),
+    Widgetbook.material(
+      directories: [homeUseCases(), historyUseCases()],
+      addons: catalogAddons(),
+    ),
   );
 }
