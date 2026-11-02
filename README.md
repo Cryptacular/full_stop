@@ -27,6 +27,19 @@ fvm flutter run
 
 Android and iOS only. The debug APK builds with `fvm flutter build apk --debug`.
 
+## Design catalog (Widgetbook)
+
+`widgetbook/` is a dev-only catalog of Home's data states (empty, each day of
+an open period, overdue and stale data). It adds no app code: nothing in `lib/`
+imports it.
+
+```sh
+fvm flutter run -t widgetbook/main.dart
+```
+
+The toolbar switches between the six palettes, phone-sized viewports and text
+scale, so one state can be checked in every design variant.
+
 ## Google Calendar (optional)
 
 The app works fully without Google. To enable Connect, create OAuth client IDs

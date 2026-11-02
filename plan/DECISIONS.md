@@ -188,3 +188,11 @@ Pre-made decisions already baked into the plan:
 
 - The Edit Period screen's End field now reads "Not set" for an open period instead of "Not finished". The "Not finished yet" button that clears a recorded end is unchanged, so the screen still offers that wording.
 - History's "ongoing" and Home's "Period finished" are unchanged.
+
+## Widgetbook design catalog (requested by the human)
+
+- `widgetbook` is added under `dev_dependencies` only, as an explicit exception to the dependency rule in `AGENTS.md` (agreed with the human); the rule now names it a dev-only dependency. Nothing in `lib/` imports it, and Android/iOS builds do not register its plugins (only the ignored desktop registrants changed, from `pub get`).
+- Entry point is `widgetbook/main.dart`; Home's nine data states live in `widgetbook/catalog/home_use_cases.dart` and are built relative to `today()`, so day counts and estimate lines stay current.
+- `widgetbook/support/seeded_period_store.dart` seeds `PeriodStore` through `SharedPreferences.setMockInitialValues`. That member is marked `visibleForTesting` (hence one `ignore`), but it is the only supported way to swap in the in-memory backend; the real store would overwrite the periods saved on the device the catalog runs on.
+- Add-ons: `ThemeAddon<Palette>` over the six palettes in `lib/models/palette.dart`, `ViewportAddon` (iPhone SE, iPhone 12, Galaxy S20) and `TextScaleAddon`.
+- `test/home_use_cases_test.dart` renders every use case and checks it still shows the state its name promises, so the catalog cannot drift from Home.
