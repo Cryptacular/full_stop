@@ -35,7 +35,9 @@ Everything is stored on the device. Optional one-way sync of dates to a "Full St
 ### History screen
 - Lists every logged period, newest first. Each row shows the dates
   ("14 Oct 2026 – 18 Oct 2026") and the length underneath ("5 days"). An open
-  period reads "14 Oct 2026 – ongoing" / "Ongoing".
+  period reads "14 Oct 2026 – ongoing" / "Ongoing" until it runs past its
+  estimated finish (the same average length Home uses), after which the row
+  shows that estimated finish date and length like a finished period.
 - Tapping a row opens the Edit Period screen for that period.
 - Each row also has a trash button (tooltip "Delete period") that asks
   "Delete this period?" and only removes the period after the user confirms.
@@ -47,7 +49,7 @@ Everything is stored on the device. Optional one-way sync of dates to a "Full St
 - Heading "Edit period", or "Log a past period" when adding one.
 - Two tappable date fields, Start and End, each opening `showDatePicker`.
 - Editing an existing period starts from its recorded dates. An open period's
-  end shows "Not finished", and the most recent period can be set back to
+  end shows "Not set", and the most recent period can be set back to
   "Not finished yet" (clears the end) to correct an accidental "Period finished".
 - Logging a new period starts with both fields empty and Save disabled. Picking
   a start date fills the end with a 5-day period (clamped to today), which the

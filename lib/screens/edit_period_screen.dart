@@ -141,7 +141,7 @@ class _EditPeriodScreenState extends State<EditPeriodScreen> {
                         label: 'End',
                         value: end != null
                             ? formatLong(end)
-                            : (_canStayOpen ? 'Not finished' : 'Choose a date'),
+                            : (_canStayOpen ? 'Not set' : 'Choose a date'),
                         onTap: _start == null ? null : _pickEnd,
                       ),
                       if (_canStayOpen && end != null) ...[

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../logic/date_utils.dart';
+import '../logic/history_dates.dart';
 import '../models/period_record.dart';
 import '../state/period_store.dart';
 import '../theme.dart';
@@ -26,6 +27,7 @@ class HistoryScreen extends StatelessWidget {
           listenable: periods,
           builder: (context, _) {
             final records = periods.records.reversed.toList();
+            final referenceDay = today();
             return Padding(
               padding: const EdgeInsets.all(kScreenPadding),
               child: Column(
@@ -46,6 +48,11 @@ class HistoryScreen extends StatelessWidget {
                               final record = records[index];
                               return PeriodTile(
                                 record: record,
+                                displayEnd: historyEndDate(
+                                  record,
+                                  periods.records,
+                                  referenceDay,
+                                ),
                                 onTap: () => _openEditor(context, record),
                                 onDelete: () => _confirmDelete(context, record),
                               );
@@ -104,10 +111,8 @@ class HistoryScreen extends StatelessWidget {
     await periods.deletePeriod(record);
   }
 
-  String _rangeLabel(PeriodRecord record) {
-    final end = record.end;
-    return end == null
-        ? '${formatMedium(record.start)} – ongoing'
-        : '${formatMedium(record.start)} – ${formatMedium(end)}';
-  }
+  String _rangeLabel(PeriodRecord record) => historyRangeLabel(
+    record,
+    historyEndDate(record, periods.records, today()),
+  );
 }

@@ -72,6 +72,23 @@ void main() {
     expect(find.text('Ongoing'), findsOneWidget);
   });
 
+  testWidgets('an open period past its estimate shows an end date', (
+    tester,
+  ) async {
+    final periods = await PeriodStore.load();
+    final start = addDays(today(), -8);
+    await periods.startPeriod(start);
+    await pumpHistory(tester, periods);
+
+    final end = addDays(start, 4);
+    expect(
+      find.text('${formatMedium(start)} – ${formatMedium(end)}'),
+      findsOneWidget,
+    );
+    expect(find.text('5 days'), findsOneWidget);
+    expect(find.text('Ongoing'), findsNothing);
+  });
+
   testWidgets('tapping a period opens it for editing', (tester) async {
     final periods = await PeriodStore.load();
     final start = addDays(today(), -12);

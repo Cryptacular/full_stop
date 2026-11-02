@@ -176,3 +176,15 @@ Pre-made decisions already baked into the plan:
 - The repo pins Flutter 3.47.9 in `.fvmrc`. Running the newer system Flutter (3.44.8) downgraded `matcher`, `meta`, `test_api` and `vector_math` in `pubspec.lock`; the lockfile was correct and the wrong SDK was the problem.
 - `pubspec.yaml` now declares `environment.flutter: ">=3.47.0"`, so an older SDK fails resolution with a clear message instead of quietly rewriting the lockfile.
 - All commands (README, AGENTS.md) use `fvm flutter`, and CI already reads `flutter-version-file: .fvmrc`.
+
+## History shows an end date for an overdue open period (requested by the human)
+
+- Once an open period has run past its estimated finish, the History row shows that estimated finish as the end date and the length that follows from it, instead of "ongoing" / "Ongoing" forever. Up to and including the estimated finish day the row still says "ongoing".
+- The end date is `estimatedEndDate(start, records)`, so it uses the average period length (5 days until finished periods exist) and always matches Home's estimate. The substitute is `start + length - 1`, so a 5-day period starting 1 Nov reads "1 Nov – 5 Nov" / "5 days".
+- `lib/logic/history_dates.dart` holds `historyEndDate`, plus the range and length labels, so the row and the delete dialog stay in sync.
+- Display only: the record stays open, the editor still says "Not finished", and the button on Home still says "Period finished".
+
+## End date placeholder says "Not set" (requested by the human)
+
+- The Edit Period screen's End field now reads "Not set" for an open period instead of "Not finished". The "Not finished yet" button that clears a recorded end is unchanged, so the screen still offers that wording.
+- History's "ongoing" and Home's "Period finished" are unchanged.

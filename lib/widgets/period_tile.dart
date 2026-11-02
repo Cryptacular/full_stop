@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../logic/date_utils.dart';
+import '../logic/history_dates.dart';
 import '../models/period_record.dart';
 import '../theme.dart';
 
@@ -10,22 +10,25 @@ class PeriodTile extends StatelessWidget {
   const PeriodTile({
     super.key,
     required this.record,
+    required this.displayEnd,
     required this.onTap,
     required this.onDelete,
   });
 
   final PeriodRecord record;
+
+  /// The end date to show: the recorded one, the estimated finish for an
+  /// overdue open period, or null while it is still ongoing.
+  final DateTime? displayEnd;
+
   final VoidCallback onTap;
   final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final end = record.end;
-    final dates = end == null
-        ? '${formatMedium(record.start)} – ongoing'
-        : '${formatMedium(record.start)} – ${formatMedium(end)}';
-    final length = record.lengthDays;
+    final dates = historyRangeLabel(record, displayEnd);
+    final length = historyLengthLabel(record, displayEnd);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -52,7 +55,7 @@ class PeriodTile extends StatelessWidget {
                       Text(dates, style: theme.textTheme.bodyLarge),
                       const SizedBox(height: 4),
                       Text(
-                        length == null ? 'Ongoing' : dayCountLabel(length),
+                        length ?? 'Ongoing',
                         style: theme.textTheme.bodySmall,
                       ),
                     ],
