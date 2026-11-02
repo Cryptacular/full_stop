@@ -198,3 +198,6 @@ Pre-made decisions already baked into the plan:
 - `test/home_use_cases_test.dart` renders every use case and checks it still shows the state its name promises, so the catalog cannot drift from Home.
 - History's six data states (empty, one period, several newest first, ongoing, overdue open period, long scrolling list) live in `widgetbook/catalog/history_use_cases.dart`, guarded by `test/history_use_cases_test.dart`.
 - Both screens share `widgetbook/support/sample_periods.dart` (records relative to today) and `SeededStorePreview` (loads the seeded store, then hands it to a builder), so Home and History previews stay two small wrappers.
+- Settings' eight data states (notifications off/allowed/reminders off, calendar not connected/connected with and without an email/sync failed, stored palette) live in `widgetbook/catalog/settings_use_cases.dart`, guarded by `test/settings_use_cases_test.dart`.
+- `SettingsPreview` sets `NotificationService.permissionGranted` directly and passes a `_OfflineCalendarService` whose `connect`/`disconnect` do nothing, so the catalog cannot start a real Google sign-in or delete a calendar.
+- `widgetbook/support/seed_preferences.dart` holds the single `SharedPreferences.setMockInitialValues` call; `seededPeriodStore` now accepts extra preferences so one screen can seed records and settings together.

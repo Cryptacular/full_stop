@@ -29,9 +29,10 @@ Android and iOS only. The debug APK builds with `fvm flutter build apk --debug`.
 
 ## Design catalog (Widgetbook)
 
-`widgetbook/` is a dev-only catalog of Home's and History's data states
-(empty, each day of an open period, overdue and stale data, ongoing and
-overdue history rows). It adds no app code: nothing in `lib/` imports it.
+`widgetbook/` is a dev-only catalog of Home's, History's and Settings' data
+states (empty, each day of an open period, overdue and stale data, ongoing and
+overdue history rows, notification permission, calendar connection and stored
+palette). It adds no app code: nothing in `lib/` imports it.
 
 ```sh
 fvm flutter run -t widgetbook/main.dart
