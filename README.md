@@ -45,9 +45,11 @@ Use cases are annotated with `@UseCase` and `widgetbook/main.dart` with `@App`;
 after adding or renaming a use case, regenerate the navigation list with
 `fvm dart run build_runner build`.
 
-Every push uploads the catalog to Widgetbook Cloud through
-`.github/workflows/widgetbook-cloud.yml`. That needs the `WIDGETBOOK_API_KEY`
-repository secret; the setup steps are in `plan/HUMAN-TODO.md`.
+Every push to `main` uploads the catalog to Widgetbook Cloud through
+`.github/workflows/widgetbook-cloud.yml`; pull requests upload their head and
+base commits through `.github/workflows/widgetbook-cloud-pr.yml` so Widgetbook
+Cloud can show a visual diff. Both need the `WIDGETBOOK_API_KEY` repository
+secret; the setup steps are in `plan/HUMAN-TODO.md`.
 
 ## Google Calendar (optional)
 

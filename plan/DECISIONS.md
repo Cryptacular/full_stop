@@ -210,3 +210,10 @@ Pre-made decisions already baked into the plan:
 - `.github/workflows/widgetbook-cloud.yml` follows the docs' guide (`flutter pub get`, `build_runner`, `flutter build web -t widgetbook/main.dart`, `dart pub global activate widgetbook_cli`, `widgetbook cloud build push`) with this repo's pinned Flutter and a clear error when `WIDGETBOOK_API_KEY` is missing. It runs on every push and on demand.
 - `flutter build web` is used only to produce the hosted catalog; web stays an unsupported app target (the app itself is still built for Android and iOS).
 - Verified locally that the CLI reads all 23 use cases from the generated metadata and all files from `build/web` before it needs a real API key.
+
+## Widgetbook Cloud visual pull requests (requested by the human)
+
+- `.github/workflows/widgetbook-cloud-pr.yml` follows the docs' PR workflow: a matrix uploads the head commit and the base commit, checking out each one explicitly because GitHub runs PR workflows on the merge commit.
+- The docs use `--allow-existing` for the base build, but that flag only exists in `widgetbook_cli` 4.0.0-beta, which reads metadata from `build/.widgetbook` instead of the `.dart_tool/build/generated` directory that widgetbook 3.25 / widgetbook_generator 3.24 write. The workflow therefore uses the stable CLI 3.15.0 and marks only the base upload `continue-on-error`, so an already-uploaded base build does not turn the PR red.
+- The push workflow now runs only on `main`: the stable CLI rejects a second build for the same commit, and uploading feature branches there would clash with the PR workflow's head upload.
+- Both workflows pin `widgetbook_cli` to 3.15.0 and add `~/.pub-cache/bin` to `GITHUB_PATH`, so `widgetbook` resolves. Bump the pin together with `widgetbook` and `widgetbook_generator`.

@@ -1,0 +1,91 @@
+name: Widgetbook Cloud Visual PR
+
+# Uploads a build for the pull request's head commit and, when it is missing,
+# its base commit, so Widgetbook Cloud can create a visual pull request.
+# GitHub runs PR workflows on the merge commit, so the head commit is checked
+# out and passed explicitly instead of relying on GITHUB_SHA.
+#
+# The Widgetbook docs also upload the base build with `--allow-existing`. That
+# flag only exists in widgetbook_cli 4.0.0-beta, which reads metadata from a
+# different directory than widgetbook 3.25 / widgetbook_generator 3.24, so the
+# stable CLI is used here and the base upload is allowed to fail when the push
+# workflow already uploaded it.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: widgetbook-cloud-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  upload:
+    # Fork pull requests do not receive repository secrets, so they cannot
+    # upload a build.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - commit: ${{ github.event.pull_request.head.sha }}
+            branch: ${{ github.event.pull_request.head.ref }}
+            allow_existing: false
+          - commit: ${{ github.event.pull_request.base.sha }}
+            branch: ${{ github.event.pull_request.base.ref }}
+            allow_existing: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.commit }}
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          # Keep CI on the same Flutter version as local development (.fvmrc).
+          flutter-version-file: .fvmrc
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Check the Widgetbook secret
+        env:
+          WIDGETBOOK_API_KEY: ${{ secrets.WIDGETBOOK_API_KEY }}
+        run: |
+          if [ -z "$WIDGETBOOK_API_KEY" ]; then
+            echo "::error::Missing repository secret WIDGETBOOK_API_KEY (see plan/HUMAN-TODO.md)."
+            exit 1
+          fi
+
+      - name: Generate the use-case metadata
+        # The CLI uploads this metadata with the build, so it must run even
+        # though `widgetbook/main.directories.g.dart` is committed.
+        run: dart run build_runner build
+
+      - name: Build the catalog for the web
+        run: flutter build web -t widgetbook/main.dart
+
+      - name: Test the catalog
+        run: flutter test test/home_use_cases_test.dart test/history_use_cases_test.dart test/settings_use_cases_test.dart
+
+      - name: Install the Widgetbook CLI
+        # Pinned to the version that matches widgetbook 3.25 / widgetbook_generator
+        # 3.24 (and reads their `.dart_tool/build/generated` metadata).
+        run: |
+          dart pub global activate widgetbook_cli 3.15.0
+          echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
+
+      - name: Push the build
+        # The base commit was probably already uploaded by the push workflow,
+        # and the stable CLI rejects a second build for the same commit.
+        continue-on-error: ${{ matrix.allow_existing }}
+        run: >-
+          widgetbook cloud build push
+          --api-key ${{ secrets.WIDGETBOOK_API_KEY }}
+          --branch ${{ matrix.branch }}
+          --commit ${{ matrix.commit }}

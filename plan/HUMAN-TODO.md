@@ -60,3 +60,5 @@ Keep the keystore file and its passwords backed up outside the repository. Losin
 4. Push a commit (or run the workflow manually) and check that a build appears in the Widgetbook Cloud project.
 
 Without the secret the workflow fails with a clear "Missing repository secret WIDGETBOOK_API_KEY" error.
+
+Pull requests also upload their head and base commits through `.github/workflows/widgetbook-cloud-pr.yml`, so a visual pull request appears in Widgetbook Cloud once both workflows have run. Pull requests from forks are skipped, because GitHub does not give them repository secrets.

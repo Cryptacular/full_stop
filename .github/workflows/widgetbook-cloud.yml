@@ -6,6 +6,10 @@ name: Widgetbook Cloud
 # separate package, so there is no nested `flutter pub get`).
 on:
   push:
+    # Only the default branch. Pull requests upload their own head commit, and
+    # the stable CLI has no `--allow-existing`, so uploading a feature branch
+    # here would make the PR workflow's head upload fail as a duplicate.
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -52,7 +56,11 @@ jobs:
         run: flutter build web -t widgetbook/main.dart
 
       - name: Install the Widgetbook CLI
-        run: dart pub global activate widgetbook_cli
+        # Pinned to the version that matches widgetbook 3.25 / widgetbook_generator
+        # 3.24 (and reads their `.dart_tool/build/generated` metadata).
+        run: |
+          dart pub global activate widgetbook_cli 3.15.0
+          echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
 
       - name: Push the build
         run: widgetbook cloud build push --api-key ${{ secrets.WIDGETBOOK_API_KEY }}
