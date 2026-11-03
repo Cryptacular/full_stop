@@ -41,6 +41,14 @@ fvm flutter run -t widgetbook/main.dart
 The toolbar switches between the six palettes, phone-sized viewports and text
 scale, so one state can be checked in every design variant.
 
+Use cases are annotated with `@UseCase` and `widgetbook/main.dart` with `@App`;
+after adding or renaming a use case, regenerate the navigation list with
+`fvm dart run build_runner build`.
+
+Every push uploads the catalog to Widgetbook Cloud through
+`.github/workflows/widgetbook-cloud.yml`. That needs the `WIDGETBOOK_API_KEY`
+repository secret; the setup steps are in `plan/HUMAN-TODO.md`.
+
 ## Google Calendar (optional)
 
 The app works fully without Google. To enable Connect, create OAuth client IDs

@@ -1,0 +1,58 @@
+name: Widgetbook Cloud
+
+# Uploads the design catalog in `widgetbook/` to Widgetbook Cloud for every
+# push, so each commit and branch gets a hosted build. Follows the Widgetbook
+# docs' GitHub Actions guide, adapted to this repo (the catalog is not a
+# separate package, so there is no nested `flutter pub get`).
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # A newer commit on the same branch makes the previous upload pointless.
+  group: widgetbook-cloud-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          # Keep CI on the same Flutter version as local development (.fvmrc).
+          flutter-version-file: .fvmrc
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Check the Widgetbook secret
+        env:
+          WIDGETBOOK_API_KEY: ${{ secrets.WIDGETBOOK_API_KEY }}
+        run: |
+          if [ -z "$WIDGETBOOK_API_KEY" ]; then
+            echo "::error::Missing repository secret WIDGETBOOK_API_KEY (see plan/HUMAN-TODO.md)."
+            exit 1
+          fi
+
+      - name: Generate the use-case metadata
+        # The CLI uploads this metadata with the build, so it must run even
+        # though `widgetbook/main.directories.g.dart` is committed.
+        run: dart run build_runner build
+
+      - name: Build the catalog for the web
+        run: flutter build web -t widgetbook/main.dart
+
+      - name: Install the Widgetbook CLI
+        run: dart pub global activate widgetbook_cli
+
+      - name: Push the build
+        run: widgetbook cloud build push --api-key ${{ secrets.WIDGETBOOK_API_KEY }}

@@ -4,14 +4,15 @@ import 'package:full_stop/models/palette.dart';
 import 'package:full_stop/theme.dart';
 import 'package:full_stop/widgets/palette_option.dart';
 
-import '../widgetbook/catalog/settings_use_cases.dart';
+import '../widgetbook/main.directories.g.dart';
+import '../widgetbook/support/catalog_nodes.dart';
 
 /// Guards the catalog against drifting from Settings: every use case must
 /// still show the state its name promises.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  final component = settingsUseCases();
+  final useCases = useCasesOf(directories, 'SettingsScreen');
 
   /// The text each use case must show, keyed by use case name.
   final expectedText = <String, List<String>>{
@@ -43,7 +44,7 @@ void main() {
 
   test('every use case has an expectation', () {
     expect(
-      component.useCases.map((useCase) => useCase.name).toSet(),
+      useCases.map((useCase) => useCase.name).toSet(),
       expectedText.keys.toSet(),
     );
   });
@@ -54,9 +55,7 @@ void main() {
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
 
-    final useCase = component.useCases.firstWhere(
-      (useCase) => useCase.name == name,
-    );
+    final useCase = useCases.firstWhere((useCase) => useCase.name == name);
     await tester.pumpWidget(
       MaterialApp(
         theme: buildTheme(monoPalette),
@@ -66,7 +65,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  for (final useCase in component.useCases) {
+  for (final useCase in useCases) {
     testWidgets('${useCase.name} shows its state', (tester) async {
       await pumpUseCase(tester, useCase.name);
 

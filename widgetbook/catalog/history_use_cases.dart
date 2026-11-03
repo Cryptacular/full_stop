@@ -1,49 +1,37 @@
-import 'package:widgetbook/widgetbook.dart';
+import 'package:flutter/material.dart';
+import 'package:full_stop/screens/history_screen.dart';
+import 'package:widgetbook_annotation/widgetbook_annotation.dart';
 
 import '../support/history_preview.dart';
 import '../support/sample_periods.dart';
 
 /// Every data state History can show, each built from records relative to
-/// today.
-WidgetbookComponent historyUseCases() => WidgetbookComponent(
-  name: 'History',
-  useCases: [
-    WidgetbookUseCase(
-      name: 'Empty: no periods logged',
-      builder: (context) => const HistoryPreview(records: []),
-    ),
-    WidgetbookUseCase(
-      name: 'One finished period',
-      builder: (context) => HistoryPreview(records: [finishedPeriod(-10)]),
-    ),
-    WidgetbookUseCase(
-      name: 'Several finished periods, newest first',
-      builder: (context) => HistoryPreview(
-        records: [
-          finishedPeriod(-66),
-          finishedPeriod(-38),
-          finishedPeriod(-10),
-        ],
-      ),
-    ),
-    WidgetbookUseCase(
-      name: 'Open period: ongoing',
-      builder: (context) =>
-          HistoryPreview(records: [finishedPeriod(-40), openPeriod(-3)]),
-    ),
-    WidgetbookUseCase(
-      name: 'Open period: past its estimated finish',
-      builder: (context) =>
-          HistoryPreview(records: [finishedPeriod(-40), openPeriod(-9)]),
-    ),
-    WidgetbookUseCase(
-      name: 'Long list: eight periods',
-      builder: (context) => HistoryPreview(
-        records: [
-          for (var index = 0; index < 8; index++)
-            finishedPeriod(-10 - index * 28, length: 3 + index % 4),
-        ],
-      ),
-    ),
+/// today. The use-case names double as the catalog's navigation labels.
+
+@UseCase(name: 'Empty: no periods logged', type: HistoryScreen)
+Widget historyEmpty(BuildContext context) => const HistoryPreview(records: []);
+
+@UseCase(name: 'One finished period', type: HistoryScreen)
+Widget historyOnePeriod(BuildContext context) =>
+    HistoryPreview(records: [finishedPeriod(-10)]);
+
+@UseCase(name: 'Several finished periods, newest first', type: HistoryScreen)
+Widget historySeveralPeriods(BuildContext context) => HistoryPreview(
+  records: [finishedPeriod(-66), finishedPeriod(-38), finishedPeriod(-10)],
+);
+
+@UseCase(name: 'Open period: ongoing', type: HistoryScreen)
+Widget historyOngoing(BuildContext context) =>
+    HistoryPreview(records: [finishedPeriod(-40), openPeriod(-3)]);
+
+@UseCase(name: 'Open period: past its estimated finish', type: HistoryScreen)
+Widget historyOverdueOpenPeriod(BuildContext context) =>
+    HistoryPreview(records: [finishedPeriod(-40), openPeriod(-9)]);
+
+@UseCase(name: 'Long list: eight periods', type: HistoryScreen)
+Widget historyLongList(BuildContext context) => HistoryPreview(
+  records: [
+    for (var index = 0; index < 8; index++)
+      finishedPeriod(-10 - index * 28, length: 3 + index % 4),
   ],
 );

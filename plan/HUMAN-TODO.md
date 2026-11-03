@@ -49,3 +49,14 @@ Before it can work, a human must:
 
 Keep the keystore file and its passwords backed up outside the repository. Losing the upload key makes further Play updates impossible without a Play App Signing key reset.
 
+
+## Widgetbook Cloud (design catalog uploads)
+
+`.github/workflows/widgetbook-cloud.yml` uploads the catalog in `widgetbook/` to Widgetbook Cloud on every push (and when run manually from the Actions tab). Before it can work, a human must:
+
+1. Create a project in Widgetbook Cloud and import this GitHub repository.
+2. Open the project's settings page and copy the API key.
+3. In the GitHub repository: **Settings -> Secrets and variables -> Actions -> New repository secret**, add `WIDGETBOOK_API_KEY` with that value.
+4. Push a commit (or run the workflow manually) and check that a build appears in the Widgetbook Cloud project.
+
+Without the secret the workflow fails with a clear "Missing repository secret WIDGETBOOK_API_KEY" error.

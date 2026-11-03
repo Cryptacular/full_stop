@@ -1,0 +1,9 @@
+# The Widgetbook generator reads the catalog, which lives outside `lib/`.
+# Its output is the use-case metadata that `widgetbook cloud build push`
+# uploads (and `main.directories.g.dart`, committed next to `main.dart`).
+targets:
+  $default:
+    sources:
+      - $package$
+      - lib/**
+      - widgetbook/**

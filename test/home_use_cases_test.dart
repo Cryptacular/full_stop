@@ -4,14 +4,15 @@ import 'package:full_stop/logic/date_utils.dart';
 import 'package:full_stop/models/palette.dart';
 import 'package:full_stop/theme.dart';
 
-import '../widgetbook/catalog/home_use_cases.dart';
+import '../widgetbook/main.directories.g.dart';
+import '../widgetbook/support/catalog_nodes.dart';
 
 /// Guards the catalog against drifting from Home: every use case must still
 /// show the state its name promises.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  final component = homeUseCases();
+  final useCases = useCasesOf(directories, 'HomeScreen');
 
   /// The text each use case must show, keyed by use case name.
   final expectedText = <String, List<String>>{
@@ -57,12 +58,12 @@ void main() {
 
   test('every use case has an expectation', () {
     expect(
-      component.useCases.map((useCase) => useCase.name).toSet(),
+      useCases.map((useCase) => useCase.name).toSet(),
       expectedText.keys.toSet(),
     );
   });
 
-  for (final useCase in component.useCases) {
+  for (final useCase in useCases) {
     testWidgets('${useCase.name} shows its state', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
@@ -92,7 +93,7 @@ void main() {
       'Finished: next period overdue',
       'Finished: too old to predict',
     };
-    for (final useCase in component.useCases.where(
+    for (final useCase in useCases.where(
       (useCase) => names.contains(useCase.name),
     )) {
       await tester.pumpWidget(

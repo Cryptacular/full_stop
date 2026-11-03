@@ -201,3 +201,12 @@ Pre-made decisions already baked into the plan:
 - Settings' eight data states (notifications off/allowed/reminders off, calendar not connected/connected with and without an email/sync failed, stored palette) live in `widgetbook/catalog/settings_use_cases.dart`, guarded by `test/settings_use_cases_test.dart`.
 - `SettingsPreview` sets `NotificationService.permissionGranted` directly and passes a `_OfflineCalendarService` whose `connect`/`disconnect` do nothing, so the catalog cannot start a real Google sign-in or delete a calendar.
 - `widgetbook/support/seed_preferences.dart` holds the single `SharedPreferences.setMockInitialValues` call; `seededPeriodStore` now accepts extra preferences so one screen can seed records and settings together.
+
+## Widgetbook Cloud uploads (requested by the human)
+
+- The docs' GitHub Actions approach needs the use-case metadata that `widgetbook_generator` writes to `.dart_tool/build/generated`, so `widgetbook_annotation`, `widgetbook_generator` and `build_runner` are added as dev-only dependencies (same exception as `widgetbook`; nothing in `lib/` imports them).
+- Use cases are now `@UseCase`-annotated top-level functions and `widgetbook/main.dart` is `@App`-annotated, so the catalog navigation comes from the generated `widgetbook/main.directories.g.dart` (committed). `widgetbook/support/catalog_nodes.dart` lets the tests find a component's use cases in that tree.
+- Root `build.yaml` adds `widgetbook/**` to the build sources because build_runner only reads `lib/`, `test/` and friends by default.
+- `.github/workflows/widgetbook-cloud.yml` follows the docs' guide (`flutter pub get`, `build_runner`, `flutter build web -t widgetbook/main.dart`, `dart pub global activate widgetbook_cli`, `widgetbook cloud build push`) with this repo's pinned Flutter and a clear error when `WIDGETBOOK_API_KEY` is missing. It runs on every push and on demand.
+- `flutter build web` is used only to produce the hosted catalog; web stays an unsupported app target (the app itself is still built for Android and iOS).
+- Verified locally that the CLI reads all 23 use cases from the generated metadata and all files from `build/web` before it needs a real API key.

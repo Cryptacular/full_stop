@@ -4,14 +4,15 @@ import 'package:full_stop/logic/date_utils.dart';
 import 'package:full_stop/models/palette.dart';
 import 'package:full_stop/theme.dart';
 
-import '../widgetbook/catalog/history_use_cases.dart';
+import '../widgetbook/main.directories.g.dart';
+import '../widgetbook/support/catalog_nodes.dart';
 
 /// Guards the catalog against drifting from History: every use case must still
 /// show the state its name promises.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  final component = historyUseCases();
+  final useCases = useCasesOf(directories, 'HistoryScreen');
 
   /// A finished period that starts [startOffset] days from today and lasts
   /// [length] days, as History prints it.
@@ -38,12 +39,12 @@ void main() {
 
   test('every use case has an expectation', () {
     expect(
-      component.useCases.map((useCase) => useCase.name).toSet(),
+      useCases.map((useCase) => useCase.name).toSet(),
       expectedText.keys.toSet(),
     );
   });
 
-  for (final useCase in component.useCases) {
+  for (final useCase in useCases) {
     testWidgets('${useCase.name} shows its state', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
@@ -64,7 +65,7 @@ void main() {
   }
 
   testWidgets('several periods are listed newest first', (tester) async {
-    final useCase = component.useCases.firstWhere(
+    final useCase = useCases.firstWhere(
       (useCase) => useCase.name == 'Several finished periods, newest first',
     );
     await tester.pumpWidget(
@@ -85,7 +86,7 @@ void main() {
   testWidgets('an overdue open period shows an end date, not "ongoing"', (
     tester,
   ) async {
-    final useCase = component.useCases.firstWhere(
+    final useCase = useCases.firstWhere(
       (useCase) => useCase.name == 'Open period: past its estimated finish',
     );
     await tester.pumpWidget(
@@ -103,7 +104,7 @@ void main() {
   testWidgets('the long list scrolls down to the oldest period', (
     tester,
   ) async {
-    final useCase = component.useCases.firstWhere(
+    final useCase = useCases.firstWhere(
       (useCase) => useCase.name == 'Long list: eight periods',
     );
     await tester.pumpWidget(
