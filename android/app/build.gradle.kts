@@ -15,7 +15,7 @@ plugins {
 
 android {
     namespace = "com.cryptacular.fullstop"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
