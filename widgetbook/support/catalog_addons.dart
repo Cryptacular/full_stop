@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:full_stop/models/palette.dart';
 import 'package:full_stop/theme.dart';

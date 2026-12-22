@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:full_stop/models/reminder_type.dart';
 import 'package:full_stop/screens/settings_screen.dart';

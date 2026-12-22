@@ -217,3 +217,9 @@ Pre-made decisions already baked into the plan:
 - The docs use `--allow-existing` for the base build, but that flag only exists in `widgetbook_cli` 4.0.0-beta, which reads metadata from `build/.widgetbook` instead of the `.dart_tool/build/generated` directory that widgetbook 3.25 / widgetbook_generator 3.24 write. The workflow therefore uses the stable CLI 3.15.0 and marks only the base upload `continue-on-error`, so an already-uploaded base build does not turn the PR red.
 - The push workflow now runs only on `main`: the stable CLI rejects a second build for the same commit, and uploading feature branches there would clash with the PR workflow's head upload.
 - Both workflows pin `widgetbook_cli` to 3.15.0 and add `~/.pub-cache/bin` to `GITHUB_PATH`, so `widgetbook` resolves. Bump the pin together with `widgetbook` and `widgetbook_generator`.
+
+## SDK and package maintenance
+
+- Updated the pinned Flutter SDK from 3.47.9 to 3.50.4; the bundled Dart SDK is 3.14.4. Upgraded resolvable direct packages to `flutter_local_notifications` 23.2.0, `app_settings` 9.1.0 and `http` 1.7.0. `build_runner` remains at 2.16.1 because 2.17.2 is not resolvable with the current Widgetbook toolchain.
+- Native config edits required by `flutter_local_notifications` 23 and supported by Flutter 3.50: `android/app/build.gradle.kts` now uses compileSdk 37; `android/settings.gradle.kts` uses AGP 9.3.3 and `android/gradle.properties` enables built-in Kotlin; `android/gradle/wrapper/gradle-wrapper.properties` uses Gradle 9.5.0 (AGP minimum).
+- Flutter 3.50 deprecates `package:flutter/material.dart` in favor of `package:material_ui/material_ui.dart`, which is not an allowed dependency. Kept the SDK Material imports and added targeted analyzer ignores until the dependency policy permits migration.
