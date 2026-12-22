@@ -15,7 +15,7 @@ are no Full Stop accounts, analytics, advertising, or crash reporting.
 ## Who we are
 
 Full Stop is provided by [Cryptacular](https://github.com/Cryptacular).
-Questions about this policy or your data can be sent to [fullstop@thecrypt.co.nz](mailto:fullstop@thecrypt.co.nz).
+Questions about this policy or your data can be sent to [info@thecrypt.co.nz](mailto:info@thecrypt.co.nz).
 
 ## Information stored on your device
 
@@ -137,7 +137,7 @@ provider; Full Stop does not control or manage them.
 
 Full Stop is not directed at children under 13. The Play
 Store listing is intended for ages 13 and over. If you believe a child has
-provided personal information to the app, please contact [fullstop@thecrypt.co.nz](mailto:fullstop@thecrypt.co.nz).
+provided personal information to the app, please contact [info@thecrypt.co.nz](mailto:info@thecrypt.co.nz).
 
 ## Changes to this policy
 
@@ -147,5 +147,5 @@ a new "Last updated" date.
 ## Contact
 
 [Cryptacular](https://github.com/Cryptacular)
-[fullstop@thecrypt.co.nz](mailto:fullstop@thecrypt.co.nz)
+[info@thecrypt.co.nz](mailto:info@thecrypt.co.nz)
 [Website](https://github.com/Cryptacular/full_stop)
